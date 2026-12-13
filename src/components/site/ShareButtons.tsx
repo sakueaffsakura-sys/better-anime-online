@@ -1,5 +1,5 @@
 // Botões redondos de compartilhar no Facebook e no Twitter, como no clássico.
-const circle = "flex h-[38px] w-[38px] items-center justify-center rounded-full bg-[#2b2c36] text-white hover:bg-[#0f3ad6]";
+const circle = "mr-2.5 flex h-10 w-10 items-center justify-center rounded-[28px] bg-[rgba(204,175,238,0.1)] text-white shadow-[0_0_30px_0_rgba(0,0,0,0.2)] hover:bg-[rgba(204,175,238,0.2)]";
 
 function open(network: "facebook" | "twitter", title: string) {
   const url = encodeURIComponent(window.location.href);

@@ -58,57 +58,57 @@ export function EpisodeList({ animeId, episodes, currentId, movie = false, markA
     <div>
       {markAll && (
         <div className="mb-4 flex justify-end">
-          <button onClick={markAllSeen} className="inline-flex items-center gap-2 rounded-[4px] bg-[#ffc107] px-3 py-[7px] text-[16px] text-[#212529] hover:brightness-105">
+          <button onClick={markAllSeen} className="inline-flex items-center gap-2 rounded-[4px] bg-[#ffc107] px-3 py-1.5 text-base text-[#212529] hover:bg-[#e0a800]">
             <EyeOff className="h-[18px] w-[18px]" /> Marcar todos como Visto
           </button>
         </div>
       )}
-      <div className="overflow-hidden border border-[#2f3039] bg-[#22232b]">
+      <div className="mb-4 overflow-hidden rounded-[4px]">
         {seasons.length > 1 && (
-          <div className="no-scrollbar flex overflow-x-auto border-b border-[#2f3039]">
+          <div className="no-scrollbar flex overflow-x-auto border border-[rgba(52,51,60,0.74)] bg-[#242327]">
             {seasons.map((s) => (
               <button
                 key={s}
                 onClick={() => setSeason(s)}
-                className={`shrink-0 px-5 py-2.5 text-[15px] ${s === season ? "bg-[#0f3ad6] text-white" : "text-white/70 hover:bg-white/5"}`}
+                className={`shrink-0 px-5 py-2.5 text-base ${s === season ? "bg-[var(--ba)] text-white" : "text-[#c3c3c3] hover:bg-[#2d2c33]"}`}
               >
                 Temporada {s}
               </button>
             ))}
           </div>
         )}
-        <div className="border-b border-[#2f3039] px-5 py-3">
+        <div className="border border-[rgba(52,51,60,0.74)] bg-[#242327] px-5 py-3">
           <input
             value={q}
             onChange={(ev) => setQ(ev.target.value)}
             placeholder="Pesquisar..."
             aria-label="Pesquisar episódio"
-            className="h-[38px] w-full rounded-[3px] bg-[#3a3b45] px-3 text-[15px] text-white outline-hidden placeholder:text-white/45"
+            className="h-[38px] w-full rounded-[4px] bg-[#403f49] px-3 py-1.5 text-base text-white outline-hidden placeholder:text-white/50"
           />
         </div>
-        <ul className="max-h-[510px] overflow-y-auto">
+        <ul className="max-h-[562px] overflow-y-auto">
           {shown.map((e) => {
             const seen = isWatched(lib, path, e.season, e.number);
             const active = e.id === currentId;
             return (
               <li
                 key={e.id}
-                className={`flex min-h-[57px] items-center gap-2 border-b border-[#2f3039] px-5 py-2 last:border-0 ${active ? "bg-[#0f3ad6]/20" : ""}`}
+                className={`flex items-center justify-between border border-t-0 border-[rgba(52,51,60,0.74)] px-5 py-3 text-[#c3c3c3] transition-colors duration-[600ms] hover:bg-[#2d2c33] hover:text-white ${active ? "bg-[#2d2c33] text-white" : "bg-[#242327]"}`}
               >
-                <span className={`min-w-0 flex-1 truncate text-[16px] font-medium ${seen ? "text-white/40" : "text-white/75"}`} title={e.title ?? undefined}>
+                <span className={`min-w-0 flex-1 truncate text-base font-medium ${seen ? "opacity-50" : ""}`} title={e.title ?? undefined}>
                   {episodeLabel(e, movie)}
                 </span>
                 <button
                   onClick={() => toggle(e)}
                   aria-pressed={seen}
-                  className="inline-flex h-[31px] shrink-0 items-center gap-2 rounded-[3px] bg-[#ffc107] px-2.5 text-[14px] text-[#212529] hover:brightness-105"
+                  className="ml-[5px] inline-flex shrink-0 items-center gap-2 rounded-[3px] bg-[#ffc107] px-2.5 py-[5px] text-[14.4px] text-[#212529] transition-colors duration-[600ms] hover:bg-[#e0a800]"
                 >
                   {seen ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />} Visto
                 </button>
                 <Link
                   to="/assistir/$animeId/$episodeId"
                   params={{ animeId, episodeId: e.id }}
-                  className="inline-flex h-[31px] shrink-0 items-center gap-2 rounded-[3px] bg-[#1c2a8c] px-2.5 text-[14px] text-white hover:bg-[#0f3ad6]"
+                  className="ml-[5px] inline-flex shrink-0 items-center gap-2 rounded-[3px] bg-[var(--ba-btn)] px-2.5 py-[5px] text-[14.4px] text-white transition-colors duration-[600ms] hover:bg-[var(--ba-btn-hover)]"
                 >
                   <Play className="h-3.5 w-3.5 fill-current" /> Assistir
                 </Link>

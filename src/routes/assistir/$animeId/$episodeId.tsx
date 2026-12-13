@@ -174,11 +174,11 @@ function WatchPage() {
         <ReportProblem episodeKey={`${path}:${season}:${number}`} animePath={path} animeTitle={title} episodeLabel={label} />
       </div>
 
-      <section className="mt-16">
+      <section className="mt-[30px]">
         <button
           onClick={() => setListOpen((v) => !v)}
           aria-expanded={listOpen}
-          className="flex w-full items-center justify-between bg-[#0f3ad6] px-5 py-3 text-[16px] text-white"
+          className={`flex w-full items-center justify-between rounded-t-[4px] bg-[var(--ba)] px-5 py-3 text-base text-white ${listOpen ? "" : "rounded-b-[4px]"}`}
         >
           Lista de Episódios
           {listOpen ? <ArrowUp className="h-[18px] w-[18px]" strokeWidth={3} /> : <ArrowDown className="h-[18px] w-[18px]" strokeWidth={3} />}
