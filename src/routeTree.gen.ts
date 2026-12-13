@@ -22,8 +22,8 @@ import { Route as RegistrarRouteImport } from './routes/registrar'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as TodosRouteImport } from './routes/todos'
 import { Route as AnimeIdRouteImport } from './routes/anime/$id'
+import { Route as EpisodioEpisodeIdRouteImport } from './routes/episodio/$episodeId'
 import { Route as AssistirAnimeIdEpisodeIdRouteImport } from './routes/assistir/$animeId/$episodeId'
-import { Route as EpisodioAnimeIdSeasonNumberRouteImport } from './routes/episodio/$animeId/$season/$number'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -90,16 +90,15 @@ const AnimeIdRoute = AnimeIdRouteImport.update({
   path: '/anime/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EpisodioEpisodeIdRoute = EpisodioEpisodeIdRouteImport.update({
+  id: '/episodio/$episodeId',
+  path: '/episodio/$episodeId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AssistirAnimeIdEpisodeIdRoute =
   AssistirAnimeIdEpisodeIdRouteImport.update({
     id: '/assistir/$animeId/$episodeId',
     path: '/assistir/$animeId/$episodeId',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const EpisodioAnimeIdSeasonNumberRoute =
-  EpisodioAnimeIdSeasonNumberRouteImport.update({
-    id: '/episodio/$animeId/$season/$number',
-    path: '/episodio/$animeId/$season/$number',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -117,8 +116,8 @@ export interface FileRoutesByFullPath {
   '/termos': typeof TermosRoute
   '/todos': typeof TodosRoute
   '/anime/$id': typeof AnimeIdRoute
+  '/episodio/$episodeId': typeof EpisodioEpisodeIdRoute
   '/assistir/$animeId/$episodeId': typeof AssistirAnimeIdEpisodeIdRoute
-  '/episodio/$animeId/$season/$number': typeof EpisodioAnimeIdSeasonNumberRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -134,8 +133,8 @@ export interface FileRoutesByTo {
   '/termos': typeof TermosRoute
   '/todos': typeof TodosRoute
   '/anime/$id': typeof AnimeIdRoute
+  '/episodio/$episodeId': typeof EpisodioEpisodeIdRoute
   '/assistir/$animeId/$episodeId': typeof AssistirAnimeIdEpisodeIdRoute
-  '/episodio/$animeId/$season/$number': typeof EpisodioAnimeIdSeasonNumberRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -152,8 +151,8 @@ export interface FileRoutesById {
   '/termos': typeof TermosRoute
   '/todos': typeof TodosRoute
   '/anime/$id': typeof AnimeIdRoute
+  '/episodio/$episodeId': typeof EpisodioEpisodeIdRoute
   '/assistir/$animeId/$episodeId': typeof AssistirAnimeIdEpisodeIdRoute
-  '/episodio/$animeId/$season/$number': typeof EpisodioAnimeIdSeasonNumberRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -171,8 +170,8 @@ export interface FileRouteTypes {
     | '/termos'
     | '/todos'
     | '/anime/$id'
+    | '/episodio/$episodeId'
     | '/assistir/$animeId/$episodeId'
-    | '/episodio/$animeId/$season/$number'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -188,8 +187,8 @@ export interface FileRouteTypes {
     | '/termos'
     | '/todos'
     | '/anime/$id'
+    | '/episodio/$episodeId'
     | '/assistir/$animeId/$episodeId'
-    | '/episodio/$animeId/$season/$number'
   id:
     | '__root__'
     | '/'
@@ -205,8 +204,8 @@ export interface FileRouteTypes {
     | '/termos'
     | '/todos'
     | '/anime/$id'
+    | '/episodio/$episodeId'
     | '/assistir/$animeId/$episodeId'
-    | '/episodio/$animeId/$season/$number'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -223,8 +222,8 @@ export interface RootRouteChildren {
   TermosRoute: typeof TermosRoute
   TodosRoute: typeof TodosRoute
   AnimeIdRoute: typeof AnimeIdRoute
+  EpisodioEpisodeIdRoute: typeof EpisodioEpisodeIdRoute
   AssistirAnimeIdEpisodeIdRoute: typeof AssistirAnimeIdEpisodeIdRoute
-  EpisodioAnimeIdSeasonNumberRoute: typeof EpisodioAnimeIdSeasonNumberRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -320,18 +319,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AnimeIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/episodio/$episodeId': {
+      id: '/episodio/$episodeId'
+      path: '/episodio/$episodeId'
+      fullPath: '/episodio/$episodeId'
+      preLoaderRoute: typeof EpisodioEpisodeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/assistir/$animeId/$episodeId': {
       id: '/assistir/$animeId/$episodeId'
       path: '/assistir/$animeId/$episodeId'
       fullPath: '/assistir/$animeId/$episodeId'
       preLoaderRoute: typeof AssistirAnimeIdEpisodeIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/episodio/$animeId/$season/$number': {
-      id: '/episodio/$animeId/$season/$number'
-      path: '/episodio/$animeId/$season/$number'
-      fullPath: '/episodio/$animeId/$season/$number'
-      preLoaderRoute: typeof EpisodioAnimeIdSeasonNumberRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -351,8 +350,8 @@ const rootRouteChildren: RootRouteChildren = {
   TermosRoute: TermosRoute,
   TodosRoute: TodosRoute,
   AnimeIdRoute: AnimeIdRoute,
+  EpisodioEpisodeIdRoute: EpisodioEpisodeIdRoute,
   AssistirAnimeIdEpisodeIdRoute: AssistirAnimeIdEpisodeIdRoute,
-  EpisodioAnimeIdSeasonNumberRoute: EpisodioAnimeIdSeasonNumberRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -16,6 +16,7 @@ const AnimeItemSchema = z.looseObject({
   poster_src: str,
   poster_srcset: str,
   backdrop_src: str,
+  still_src: str,
   status: str,
   published_at: str,
   last_episode_at: str,
@@ -116,6 +117,16 @@ export type AnimeDetail = z.infer<typeof DetailSchema>["data"];
 export type Stream = z.infer<typeof StreamSchema>;
 export type EpisodeData = z.infer<typeof EpisodeDataSchema>["data"];
 
+export class NotFoundError extends Error {
+  constructor() {
+    super("Não encontramos este título. Ele pode ter sido removido do catálogo.");
+    this.name = "NotFoundError";
+  }
+}
+
+// Não repete pedidos de algo que não existe; outros erros tentam mais 2 vezes.
+export const retryUnlessNotFound = (count: number, error: Error) => !(error instanceof NotFoundError) && count < 2;
+
 export const titleOf = (t?: Titles | null) => t?.BR ?? t?.US ?? t?.JP ?? "Sem título";
 
 async function api<S extends z.ZodType>(
@@ -129,6 +140,7 @@ async function api<S extends z.ZodType>(
     if (v !== undefined && v !== "") url.searchParams.set(k, String(v));
   }
   const res = await fetch(url.toString());
+  if (res.status === 404) throw new NotFoundError();
   if (!res.ok) throw new Error(`O catálogo Better Anime não respondeu (${res.status})`);
   const parsed = schema.safeParse(await res.json());
   if (!parsed.success) throw new Error("O catálogo respondeu em um formato inesperado.");
