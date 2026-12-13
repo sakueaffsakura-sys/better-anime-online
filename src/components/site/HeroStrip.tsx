@@ -33,13 +33,13 @@ export function HeroStrip({ items }: { items: AnimeItem[] }) {
                 {it.synopsis && <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{it.synopsis}</p>}
                 <Link
                   to="/anime/$id"
-                  params={{ id: String(it.id) }}
+                  params={{ id: it.id }}
                   className="mt-3 inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2 text-sm font-bold text-primary-foreground"
                 >
                   <Play className="h-4 w-4" /> ASSISTIR
                 </Link>
               </div>
-              <Link to="/anime/$id" params={{ id: String(it.id) }} className="absolute inset-0 md:hidden" aria-label={title} />
+              <Link to="/anime/$id" params={{ id: it.id }} className="absolute inset-0 md:hidden" aria-label={title} />
             </div>
           </div>
         );

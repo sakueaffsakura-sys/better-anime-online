@@ -34,7 +34,7 @@ export function ReleaseCalendar() {
                 <ul className="space-y-2">
                   {(byDay[d] ?? []).map((a) => (
                     <li key={a.id}>
-                      <Link to="/anime/$id" params={{ id: String(a.id) }} className="flex gap-2 rounded p-1 hover:bg-accent">
+                      <Link to="/anime/$id" params={{ id: a.id }} className="flex gap-2 rounded p-1 hover:bg-accent">
                         {a.poster_src && <img src={a.poster_src} alt="" loading="lazy" className="h-12 w-8 shrink-0 rounded object-cover" />}
                         <span className="min-w-0">
                           <span className="line-clamp-2 text-xs font-medium">{titleOf(a.titles)}</span>

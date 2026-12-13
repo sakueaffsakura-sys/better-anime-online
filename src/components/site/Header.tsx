@@ -28,7 +28,7 @@ export function Header() {
     try {
       const res = await qc.fetchQuery(listQuery("animes", 1));
       const pick = res.data[Math.floor(Math.random() * res.data.length)];
-      if (pick) await navigate({ to: "/anime/$id", params: { id: String(pick.id) } });
+      if (pick) await navigate({ to: "/anime/$id", params: { id: pick.id } });
     } catch {
       toast.error("Não foi possível sortear um anime agora.");
     }
@@ -107,13 +107,13 @@ export function Header() {
         </form>
       )}
       {mobileOpen && (
-        <nav className="flex flex-col gap-3 border-t border-border px-4 py-4 md:hidden" onClick={() => setMobileOpen(false)}>
-          <Link to="/" className={navLink}>Home</Link>
-          <Link to="/animes" className={navLink}>Animes</Link>
-          <Link to="/filmes" className={navLink}>Filmes</Link>
-          <Link to="/todos" className={navLink}>Todos</Link>
-          <a href={PLAY_STORE} target="_blank" rel="noreferrer" className={navLink}>Aplicativo</a>
-          <Link to="/contato" className={navLink}>Contato</Link>
+        <nav className="flex flex-col gap-3 border-t border-border px-4 py-4 md:hidden">
+          <Link to="/" className={navLink} onClick={() => setMobileOpen(false)}>Home</Link>
+          <Link to="/animes" className={navLink} onClick={() => setMobileOpen(false)}>Animes</Link>
+          <Link to="/filmes" className={navLink} onClick={() => setMobileOpen(false)}>Filmes</Link>
+          <Link to="/todos" className={navLink} onClick={() => setMobileOpen(false)}>Todos</Link>
+          <a href={PLAY_STORE} target="_blank" rel="noreferrer" className={navLink} onClick={() => setMobileOpen(false)}>Aplicativo</a>
+          <Link to="/contato" className={navLink} onClick={() => setMobileOpen(false)}>Contato</Link>
         </nav>
       )}
     </header>

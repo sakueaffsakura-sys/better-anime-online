@@ -6,7 +6,7 @@ import { PosterCard } from "./PosterCard";
 export function EpisodeCard({ item }: { item: AnimeItem }) {
   const title = titleOf(item.titles);
   return (
-    <Link to="/anime/$id" params={{ id: String(item.id) }} className="group flex min-w-0 gap-3 rounded-md bg-card p-2 hover:bg-accent">
+    <Link to="/anime/$id" params={{ id: item.id }} className="group flex min-w-0 gap-3 rounded-md bg-card p-2 hover:bg-accent">
       <div className="relative h-24 w-16 shrink-0 overflow-hidden rounded">
         {item.poster_src && <img src={item.poster_src} alt={title} loading="lazy" className="h-full w-full object-cover" />}
       </div>

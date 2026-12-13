@@ -1,15 +1,85 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Lock, Mail, User } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/lib/supabase";
+import { PRIVACY } from "@/lib/api";
+import { AuthLayout, authButton, authInput, translateAuthError } from "@/components/site/AuthLayout";
 
 export const Route = createFileRoute("/registrar")({
   head: () => ({
     meta: [
-      { title: "Registrar - Better Anime" },
-      { name: "description", content: "Registrar" },
-      { property: "og:title", content: "Registrar - Better Anime" },
-      { property: "og:description", content: "Registrar" },
+      { title: "Cadastrar - Better Anime" },
+      { name: "description", content: "Crie sua conta Better Anime." },
+      { property: "og:title", content: "Cadastrar - Better Anime" },
+      { property: "og:description", content: "Crie sua conta Better Anime." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: () => <div className="mx-auto max-w-xl px-4 py-16 text-center text-muted-foreground">Em breve.</div>,
+  component: RegisterPage,
 });
+
+function RegisterPage() {
+  const navigate = useNavigate();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password.length < 6) { toast.error("A senha precisa ter pelo menos 6 caracteres."); return; }
+    if (password !== confirm) { toast.error("As senhas não conferem."); return; }
+    setBusy(true);
+    const { data, error } = await supabase().auth.signUp({
+      email: email.trim(),
+      password,
+      options: { data: { name: name.trim() }, emailRedirectTo: `${window.location.origin}/perfil` },
+    });
+    setBusy(false);
+    if (error) {
+      toast.error(translateAuthError(error.message));
+      return;
+    }
+    if (data.session) {
+      toast.success("Conta criada!");
+      await navigate({ to: "/perfil" });
+    } else {
+      toast.success("Conta criada! Confirme pelo link enviado ao seu e-mail e depois faça login.");
+      await navigate({ to: "/login" });
+    }
+  };
+
+  return (
+    <AuthLayout
+      title="Criar Conta"
+      side={{ title: "Já possui uma conta?", text: "Entre e continue assistindo.", to: "/login", action: "Login" }}
+    >
+      <form onSubmit={(e) => void submit(e)} className="mx-auto flex max-w-md flex-col gap-4">
+        <label className="relative">
+          <User className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />
+          <input required maxLength={40} autoComplete="name" placeholder="Nome" value={name} onChange={(e) => setName(e.target.value)} className={`${authInput} pl-9`} />
+        </label>
+        <label className="relative">
+          <Mail className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />
+          <input type="email" required autoComplete="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} className={`${authInput} pl-9`} />
+        </label>
+        <label className="relative">
+          <Lock className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />
+          <input type="password" required autoComplete="new-password" placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} className={`${authInput} pl-9`} />
+        </label>
+        <label className="relative">
+          <Lock className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />
+          <input type="password" required autoComplete="new-password" placeholder="Confirmar senha" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={`${authInput} pl-9`} />
+        </label>
+        <p className="text-center text-xs text-muted-foreground">
+          Ao se cadastrar você concorda com a{" "}
+          <a href={PRIVACY} target="_blank" rel="noreferrer" className="underline">Política de Privacidade</a>.
+        </p>
+        <button disabled={busy} className={authButton}>{busy ? "Criando..." : "Cadastrar"}</button>
+      </form>
+    </AuthLayout>
+  );
+}

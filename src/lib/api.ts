@@ -1,93 +1,122 @@
 import { queryOptions } from "@tanstack/react-query";
+import { z } from "zod";
 
 const BASE = "https://rexhwwqjmblsmwfyfnwo.supabase.co/functions/v1/anime-api";
 
-export type Titles = { BR?: string | null; JP?: string | null; US?: string | null };
+// Respostas validadas com zod: campos ausentes ou nulos viram opcionais, campos extras são mantidos.
+const str = z.string().nullish();
+const id = z.union([z.string(), z.number()]).transform(String);
 
-export type AnimeItem = {
-  id: number | string;
-  titles: Titles;
-  audio?: string | null;
-  poster_src?: string | null;
-  poster_srcset?: string | null;
-  status?: string | null;
-  published_at?: string | null;
-  last_episode_at?: string | null;
-  most_liked?: boolean;
-  season?: number;
-  number?: number;
-  created_at?: string;
-  synopsis?: string | null;
-  genres?: string[];
-  episodes_count?: number;
-  next_air?: { date?: string; time?: string; is_new_season?: boolean };
-};
+const TitlesSchema = z.looseObject({ BR: str, JP: str, US: str });
 
-export type Carousel = { key: string; title: string; sub?: string; items: AnimeItem[] };
-export type HomeData = { hero: AnimeItem[]; carousels: Carousel[] };
-export type ListMeta = {
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
-  genres?: string[];
-};
-export type ListData = { data: AnimeItem[]; meta: ListMeta };
+const AnimeItemSchema = z.looseObject({
+  id,
+  titles: TitlesSchema.catch({}),
+  audio: str,
+  poster_src: str,
+  poster_srcset: str,
+  backdrop_src: str,
+  status: str,
+  published_at: str,
+  last_episode_at: str,
+  most_liked: z.boolean().nullish(),
+  season: z.number().nullish(),
+  number: z.number().nullish(),
+  created_at: str,
+  synopsis: str,
+  runtime: z.number().nullish(),
+  genres: z.array(z.string()).nullish(),
+  episodes_count: z.number().nullish(),
+  next_air: z.looseObject({ date: str, time: str, is_new_season: z.boolean().nullish() }).nullish(),
+});
 
-export type Episode = {
-  id: number | string;
-  title?: string | null;
-  audio?: string | null;
-  season: number;
-  number: number;
-  still_src?: string | null;
-  synopsis?: string | null;
-  created_at?: string;
-};
+const items = z.array(AnimeItemSchema).catch([]);
 
-export type AnimeDetail = {
-  hero: {
-    id: number | string;
-    titles: Titles;
-    synopsis?: string | null;
-    trailer?: string | null;
-    poster_src?: string | null;
-    backdrop_src?: string | null;
-    status?: string | null;
-    published_at?: string | null;
-    first_episode?: { id: number | string; season: number; number: number } | null;
-    age_rating?: string | null;
-    audio?: string | null;
-    genres?: string[];
-    score?: number | null;
-  };
-  seasons: { number: number; title?: string }[];
-  episodes: Episode[];
-  recommendations?: { items: AnimeItem[] };
-  relations?: { items: AnimeItem[] };
-  format?: string;
-};
+const CarouselSchema = z.looseObject({ key: z.string(), title: z.string(), sub: str, items });
 
-export type Stream = {
-  audio: string;
-  url: string;
-  qualities?: string[];
-  is_offline?: boolean;
-};
+const HomeSchema = z.object({
+  data: z.looseObject({ hero: items, carousels: z.array(CarouselSchema).catch([]) }),
+});
 
-export type EpisodeData = {
-  id: number | string;
-  title?: string | null;
-  season: number;
-  number: number;
-  anime: { id: number | string; titles: Titles; poster_src?: string | null };
-  streams: Stream[];
-  nextEpisode?: { id: number | string; season: number; number: number; title?: string } | null;
-};
+const MetaSchema = z.looseObject({
+  current_page: z.number().catch(1),
+  last_page: z.number().catch(1),
+  per_page: z.number().catch(30),
+  total: z.number().catch(0),
+  genres: z.array(z.string()).nullish(),
+});
+
+const ListSchema = z.looseObject({
+  data: items,
+  meta: MetaSchema.catch({ current_page: 1, last_page: 1, per_page: 30, total: 0 }),
+});
+
+const EpisodeSchema = z.looseObject({
+  id,
+  title: str,
+  audio: str,
+  season: z.number().catch(1),
+  number: z.number().catch(1),
+  still_src: str,
+  synopsis: str,
+  created_at: str,
+});
+
+const DetailSchema = z.object({
+  data: z.looseObject({
+    hero: AnimeItemSchema.extend({
+      trailer: str,
+      age_rating: str,
+      score: z.number().nullish(),
+      first_episode: z.looseObject({ id, season: z.number(), number: z.number() }).nullish(),
+    }),
+    seasons: z.array(z.looseObject({ number: z.number(), title: str })).catch([]),
+    episodes: z.array(EpisodeSchema).catch([]),
+    recommendations: z.looseObject({ items }).nullish(),
+    relations: z.looseObject({ items }).nullish(),
+    format: str,
+  }),
+});
+
+const StreamSchema = z.looseObject({
+  audio: z.string().catch(""),
+  url: z.string(),
+  qualities: z.array(z.string()).nullish(),
+  is_offline: z.boolean().nullish(),
+});
+
+const EpisodeDataSchema = z.object({
+  data: z.looseObject({
+    id,
+    title: str,
+    season: z.number().catch(1),
+    number: z.number().catch(1),
+    anime: z.looseObject({ id, titles: TitlesSchema.catch({}), poster_src: str }),
+    streams: z.array(StreamSchema).catch([]),
+    nextEpisode: z.looseObject({ id, season: z.number().catch(1), number: z.number(), title: str }).nullish(),
+  }),
+});
+
+const ReleasesSchema = z.object({ data: z.looseObject({ animes: items }) });
+
+export type Titles = z.infer<typeof TitlesSchema>;
+export type AnimeItem = z.infer<typeof AnimeItemSchema>;
+export type Carousel = z.infer<typeof CarouselSchema>;
+export type HomeData = z.infer<typeof HomeSchema>["data"];
+export type ListMeta = z.infer<typeof MetaSchema>;
+export type ListData = z.infer<typeof ListSchema>;
+export type Episode = z.infer<typeof EpisodeSchema>;
+export type AnimeDetail = z.infer<typeof DetailSchema>["data"];
+export type Stream = z.infer<typeof StreamSchema>;
+export type EpisodeData = z.infer<typeof EpisodeDataSchema>["data"];
 
 export const titleOf = (t?: Titles | null) => t?.BR ?? t?.US ?? t?.JP ?? "Sem título";
 
-export async function api<T>(path: string, params: Record<string, string | number | undefined> = {}) {
+async function api<S extends z.ZodType>(
+  schema: S,
+  path: string,
+  params: Record<string, string | number | undefined> = {},
+): Promise<z.output<S>> {
   const url = new URL(BASE);
   url.searchParams.set("path", path);
   for (const [k, v] of Object.entries(params)) {
@@ -95,8 +124,9 @@ export async function api<T>(path: string, params: Record<string, string | numbe
   }
   const res = await fetch(url.toString());
   if (!res.ok) throw new Error(`O catálogo Better Anime não respondeu (${res.status})`);
-  const json: unknown = await res.json();
-  return json as T;
+  const parsed = schema.safeParse(await res.json());
+  if (!parsed.success) throw new Error("O catálogo respondeu em um formato inesperado.");
+  return parsed.data;
 }
 
 const STALE = 5 * 60 * 1000;
@@ -104,21 +134,21 @@ const STALE = 5 * 60 * 1000;
 export const homeQuery = () =>
   queryOptions({
     queryKey: ["home"],
-    queryFn: () => api<{ data: HomeData }>("/home").then((r) => r.data),
+    queryFn: () => api(HomeSchema, "/home").then((r) => r.data),
     staleTime: STALE,
   });
 
 export const releasesQuery = () =>
   queryOptions({
     queryKey: ["lancamentos"],
-    queryFn: () => api<{ data: { animes: AnimeItem[] } }>("/animes/lancamentos").then((r) => r.data.animes),
+    queryFn: () => api(ReleasesSchema, "/animes/lancamentos").then((r) => r.data.animes),
     staleTime: STALE,
   });
 
 export type Kind = "animes" | "filmes" | "todos";
 
-async function fetchList(kind: "animes" | "filmes", page: number, genre?: string) {
-  return api<ListData>(kind === "animes" ? "/animes" : "/animes/filmes", { page, genre });
+function fetchList(kind: "animes" | "filmes", page: number, genre?: string) {
+  return api(ListSchema, kind === "animes" ? "/animes" : "/animes/filmes", { page, genre });
 }
 
 export const listQuery = (kind: Kind, page: number, genre?: string) =>
@@ -145,23 +175,24 @@ export const listQuery = (kind: Kind, page: number, genre?: string) =>
 export const searchQuery = (q: string, page: number) =>
   queryOptions({
     queryKey: ["search", q, page],
-    queryFn: () => api<Partial<ListData> & { data: AnimeItem[] }>("/animes/pesquisar", { q, page }),
+    queryFn: () => api(ListSchema, "/animes/pesquisar", { q, page }),
     staleTime: STALE,
     enabled: q.trim().length > 0,
   });
 
-export const animeQuery = (id: string) =>
+export const animeQuery = (animeId: string) =>
   queryOptions({
-    queryKey: ["anime", id],
-    queryFn: () => api<{ data: AnimeDetail }>(`/anime/${id}`).then((r) => r.data),
+    queryKey: ["anime", animeId],
+    queryFn: () => api(DetailSchema, `/anime/${animeId}`).then((r) => r.data),
     staleTime: STALE,
   });
 
-export const episodeQuery = (id: string) =>
+export const episodeQuery = (episodeId: string) =>
   queryOptions({
-    queryKey: ["episode", id],
-    queryFn: () => api<{ data: EpisodeData }>(`/episode/${id}`).then((r) => r.data),
-    staleTime: STALE,
+    queryKey: ["episode", episodeId],
+    queryFn: () => api(EpisodeDataSchema, `/episode/${episodeId}`).then((r) => r.data),
+    // Links de vídeo expiram: busca de novo depois de 1 minuto.
+    staleTime: 60 * 1000,
   });
 
 export function audioMatches(audio: string | null | undefined, lang: string) {

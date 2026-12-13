@@ -5,7 +5,7 @@ import { AudioBadges, Badge } from "./Badges";
 export function PosterCard({ item, eager = false }: { item: AnimeItem; eager?: boolean }) {
   const title = titleOf(item.titles);
   return (
-    <Link to="/anime/$id" params={{ id: String(item.id) }} className="group block min-w-0">
+    <Link to="/anime/$id" params={{ id: item.id }} className="group block min-w-0">
       <div className="relative aspect-[2/3] overflow-hidden rounded-md bg-card">
         {item.poster_src && (
           <img

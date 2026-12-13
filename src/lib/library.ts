@@ -1,29 +1,44 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { z } from "zod";
 import { supabase } from "./supabase";
 import { useAuth } from "./auth";
 
-export type Ref = { path: string; title: string; image: string };
-export type HistoryItem = {
-  ref: Ref;
-  season: number;
-  episode: number;
-  episodeId: string | number;
-  episodeTitle?: string;
-  language?: string;
-  position: number;
-  duration: number;
-  time: number;
-};
-export type Library = {
-  favorites?: Ref[];
-  history?: HistoryItem[];
-  watched?: unknown[];
-  completed?: unknown[];
-  [k: string]: unknown;
-};
+// Mesmo formato que o app Android grava em user_library.data:
+// favorites/completed: [{path,title,image}], history: [{ref,season,episode,...}] (mais recente primeiro),
+// watched: { "/anime/ID": [1,2], "/anime/ID:season:2": [1] }.
+const RefSchema = z.looseObject({ path: z.string(), title: z.string().catch(""), image: z.string().catch("") });
+const HistorySchema = z.looseObject({
+  ref: RefSchema,
+  season: z.number().catch(1),
+  episode: z.number(),
+  episodeId: z.union([z.string(), z.number()]).transform(String).catch(""),
+  episodeTitle: z.string().catch(""),
+  language: z.string().catch(""),
+  position: z.number().catch(0),
+  duration: z.number().catch(0),
+  time: z.number().catch(0),
+  hidden: z.boolean().catch(false),
+});
+const list = <T extends z.ZodType>(item: T) =>
+  z.array(z.unknown()).catch([]).transform((a) => a.flatMap((x) => {
+    const r = item.safeParse(x);
+    return r.success ? [r.data] : [];
+  }));
+const LibrarySchema = z.looseObject({
+  favorites: list(RefSchema),
+  completed: list(RefSchema),
+  history: list(HistorySchema),
+  watched: z.record(z.string(), z.array(z.number()).catch([])).catch({}),
+});
 
-export const watchedKey = (animeId: string | number, season: number, number: number) =>
-  `/anime/${animeId}:${season}:${number}`;
+export type Ref = z.infer<typeof RefSchema>;
+export type HistoryItem = z.infer<typeof HistorySchema>;
+export type Library = z.infer<typeof LibrarySchema>;
+
+const EMPTY: Library = { favorites: [], completed: [], history: [], watched: {} };
+
+export const animePath = (animeId: string) => `/anime/${animeId}`;
+const watchedKey = (path: string, season: number) => (season <= 1 ? path : `${path}:season:${season}`);
 
 async function readLibrary(userId: string): Promise<Library> {
   const { data, error } = await supabase()
@@ -32,8 +47,39 @@ async function readLibrary(userId: string): Promise<Library> {
     .eq("user_id", userId)
     .maybeSingle();
   if (error) throw error;
-  const d: unknown = data?.data;
-  return d && typeof d === "object" ? (d as Library) : {};
+  const parsed = LibrarySchema.safeParse(data?.data ?? {});
+  return parsed.success ? parsed.data : EMPTY;
+}
+
+export function isFavorite(lib: Library, path: string) {
+  return lib.favorites.some((f) => f.path === path);
+}
+
+export function toggleFavorite(lib: Library, ref: Ref): Partial<Library> {
+  return isFavorite(lib, ref.path)
+    ? { favorites: lib.favorites.filter((f) => f.path !== ref.path) }
+    : { favorites: [ref, ...lib.favorites] };
+}
+
+export function isWatched(lib: Library, path: string, season: number, episode: number) {
+  return lib.watched[watchedKey(path, season)]?.includes(episode) ?? false;
+}
+
+export function setWatched(lib: Library, path: string, season: number, episodes: number[], on: boolean): Partial<Library> {
+  const key = watchedKey(path, season);
+  const current = new Set(lib.watched[key] ?? []);
+  for (const e of episodes) {
+    if (on) current.add(e);
+    else current.delete(e);
+  }
+  const { [key]: _old, ...others } = lib.watched;
+  const sorted = Array.from(current).toSorted((a, b) => a - b);
+  return { watched: sorted.length > 0 ? { ...others, [key]: sorted } : others };
+}
+
+export function recordHistory(lib: Library, item: HistoryItem): Partial<Library> {
+  const rest = lib.history.filter((h) => h.ref.path !== item.ref.path);
+  return { history: [item, ...rest].slice(0, 100) };
 }
 
 export function useLibrary() {
@@ -46,11 +92,11 @@ export function useLibrary() {
     enabled: !!userId,
   });
   const mutation = useMutation({
-    // Always re-read the stored row and merge, so fields the Android app writes survive.
-    mutationFn: async (update: (lib: Library) => Library) => {
+    // Sempre relê a linha gravada e mescla, para não apagar o que o app Android salvou.
+    mutationFn: async (update: (lib: Library) => Partial<Library>) => {
       if (!userId) throw new Error("Faça login para salvar");
       const current = await readLibrary(userId);
-      const next = { ...current, ...update(current) };
+      const next: Library = { ...current, ...update(current) };
       const { error } = await supabase()
         .from("user_library")
         .upsert({ user_id: userId, data: next, updated_at: new Date().toISOString() });
@@ -59,5 +105,11 @@ export function useLibrary() {
     },
     onSuccess: (next) => qc.setQueryData(["library", userId], next),
   });
-  return { lib: query.data ?? {}, loggedIn: !!userId, update: mutation.mutate, saving: mutation.isPending };
+  return {
+    lib: query.data ?? EMPTY,
+    loggedIn: !!userId,
+    update: mutation.mutate,
+    updateAsync: mutation.mutateAsync,
+    saving: mutation.isPending,
+  };
 }
