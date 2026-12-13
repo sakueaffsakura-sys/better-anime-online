@@ -16,6 +16,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { SiteBackground, Snow } from "@/components/site/SiteBackground";
 
 function NotFoundComponent() {
   return (
@@ -131,7 +132,9 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <AuthProvider>
-        <div className="flex min-h-screen flex-col">
+        <div className="relative isolate flex min-h-screen flex-col">
+          <SiteBackground />
+          <Snow />
           <Header />
           <main className="flex-1">
             <Outlet />

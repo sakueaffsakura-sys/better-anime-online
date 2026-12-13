@@ -147,3 +147,15 @@
 body {
   font-family: var(--font-sans);
 }
+
+/* Neve do tema de Natal (painel > Aparência). */
+@keyframes snow-fall-right {
+  from { transform: translate3d(0, -5vh, 0) rotate(0deg); }
+  to { transform: translate3d(40px, 105vh, 0) rotate(240deg); }
+}
+@keyframes snow-fall-left {
+  from { transform: translate3d(0, -5vh, 0) rotate(0deg); }
+  to { transform: translate3d(-40px, 105vh, 0) rotate(-240deg); }
+}
+.snow-right { animation: snow-fall-right linear infinite; }
+.snow-left { animation: snow-fall-left linear infinite; }

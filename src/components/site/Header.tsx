@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { listQuery, PLAY_STORE } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { safeLink, useSiteConfig } from "@/lib/siteConfig";
 import { supabase } from "@/lib/supabase";
 import { Logo } from "./Logo";
 import { SearchBox } from "./SearchBox";
@@ -36,9 +37,10 @@ export function Header() {
   };
 
   const close = () => setMobileOpen(false);
+  const discord = safeLink(useSiteConfig()?.link_discord ?? "");
 
   return (
-    <header className="relative z-40 diagonal-texture">
+    <header className="relative z-40">
       <div className="mx-auto flex h-[177px] max-w-[1140px] items-center gap-10 px-4 max-md:h-20 max-md:gap-4">
         <button className="md:hidden" aria-label="Abrir menu" onClick={() => setMobileOpen((v) => !v)}>
           {mobileOpen ? <X /> : <Menu />}
@@ -60,6 +62,12 @@ export function Header() {
             </DropdownMenuContent>
           </DropdownMenu>
           <a href={PLAY_STORE} target="_blank" rel="noreferrer" className={navLink}>Aplicativo</a>
+          {discord && (
+            <a href={discord} target="_blank" rel="noreferrer" className={`${navLink} flex items-center gap-1`}>
+              <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true"><path d="M20 4.5A17 17 0 0 0 15.8 3l-.5 1a15.6 15.6 0 0 0-6.6 0l-.5-1A17 17 0 0 0 4 4.5C1.4 8.4.7 12.2 1 16a17 17 0 0 0 5.2 2.6l1.1-1.8c-.6-.2-1.2-.5-1.8-.9l.4-.3a12.3 12.3 0 0 0 12.2 0l.4.3c-.6.4-1.2.7-1.8.9l1.1 1.8A17 17 0 0 0 23 16c.4-4.4-.7-8.2-3-11.5ZM8.5 13.6c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.9 2.2-1.9 2.2Zm7 0c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Z" /></svg>
+              Discord
+            </a>
+          )}
           <Link to="/contato" className={navLink}>Contato</Link>
         </nav>
         <div className="ml-auto flex items-center gap-4">
@@ -113,6 +121,7 @@ export function Header() {
           <Link to="/filmes" className={navLink} onClick={close}>Filmes</Link>
           <Link to="/todos" className={navLink} onClick={close}>Todos</Link>
           <a href={PLAY_STORE} target="_blank" rel="noreferrer" className={navLink} onClick={close}>Aplicativo</a>
+          {discord && <a href={discord} target="_blank" rel="noreferrer" className={navLink} onClick={close}>Discord</a>}
           <Link to="/contato" className={navLink} onClick={close}>Contato</Link>
         </nav>
       )}

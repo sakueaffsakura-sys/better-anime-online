@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { PLAY_STORE, PRIVACY } from "@/lib/api";
+import { safeLink, useSiteConfig } from "@/lib/siteConfig";
 
 // Selo "Disponível no Google Play" no estilo oficial (fundo preto, borda cinza).
 export function GooglePlayBadge() {
@@ -25,6 +26,28 @@ export function GooglePlayBadge() {
   );
 }
 
+const SOCIAL = [
+  { key: "link_facebook", label: "Facebook", color: "#1877f2", path: "M14 8V6.2c0-.8.2-1.2 1.4-1.2H17V2h-2.6C11.3 2 10.3 3.5 10.3 6v2H8v3h2.3v11H14V11h2.6l.4-3Z" },
+  { key: "link_instagram", label: "Instagram", color: "#e1306c", path: "M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3Zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0ZM21 7c-.1-1.6-.4-3-1.6-4.2S16.6 1.1 15 1H9C7.4 1.1 6 1.5 4.8 2.7S3.1 5.4 3 7v10c.1 1.6.5 3 1.7 4.2S7.4 22.9 9 23h6c1.6-.1 3-.5 4.2-1.7s1.6-2.6 1.7-4.2V7Zm-2 11.6a3.1 3.1 0 0 1-1.7 1.7c-1.2.5-4 .4-5.3.4s-4.1.1-5.3-.4a3.1 3.1 0 0 1-1.7-1.7C4.5 17.4 4.6 14.6 4.6 13.3V10.7c0-1.3-.1-4.1.4-5.3a3.1 3.1 0 0 1 1.7-1.7C7.9 3.2 10.7 3.3 12 3.3s4.1-.1 5.3.4a3.1 3.1 0 0 1 1.7 1.7c.5 1.2.4 4 .4 5.3v2.6c0 1.3.1 4.1-.4 5.3Z" },
+  { key: "link_twitter", label: "Twitter", color: "#1da1f2", path: "M22 5.9c-.7.3-1.5.5-2.3.6.8-.5 1.5-1.3 1.8-2.2-.8.5-1.7.8-2.6 1-1.6-1.7-4.4-1.7-6 0-1 1-1.4 2.5-1.1 3.9-3.3-.2-6.4-1.7-8.5-4.3-1.1 1.9-.5 4.3 1.3 5.5-.6 0-1.3-.2-1.8-.5 0 2 1.4 3.7 3.3 4.1-.6.2-1.3.2-1.9.1.5 1.7 2.1 2.9 3.9 2.9-1.7 1.3-3.8 2-5.9 2H1c2 1.3 4.3 2 6.6 2 8 0 12.4-6.6 12.4-12.4v-.6c.8-.6 1.5-1.3 2-2.1Z" },
+] as const;
+
+// Ícones das redes configuradas no painel (aba Aparência); sem link, o ícone não aparece.
+function SocialLinks() {
+  const cfg = useSiteConfig();
+  const links = SOCIAL.map((s) => ({ ...s, url: safeLink(cfg?.[s.key] ?? "") })).filter((s) => s.url);
+  if (links.length === 0) return null;
+  return (
+    <div className="flex gap-2">
+      {links.map((s) => (
+        <a key={s.key} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} className="hover:brightness-125">
+          <svg viewBox="0 0 24 24" className="h-[30px] w-[30px]" style={{ fill: s.color }} aria-hidden="true"><path d={s.path} /></svg>
+        </a>
+      ))}
+    </div>
+  );
+}
+
 export function Footer() {
   return (
     <footer className="relative mt-16 overflow-hidden bg-linear-to-b from-transparent via-[#0d0f18] to-[#0b0c14]">
@@ -46,6 +69,7 @@ export function Footer() {
           <Link to="/contato" className="hover:text-primary">Contato</Link>
         </nav>
         <GooglePlayBadge />
+        <SocialLinks />
       </div>
     </footer>
   );

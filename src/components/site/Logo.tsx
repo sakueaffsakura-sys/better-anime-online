@@ -1,7 +1,16 @@
 import { Link } from "@tanstack/react-router";
+import { useSiteConfig } from "@/lib/siteConfig";
 
 // Logo em texto no estilo do clássico: "BETTER" branco em cima, "ANIME" prateado com o "A" azul, sombra forte.
 export function Logo() {
+  const logo = useSiteConfig()?.logo_url;
+  // Logo enviado no painel (aba Aparência) tem prioridade sobre o logo em texto.
+  if (logo)
+    return (
+      <Link to="/" aria-label="Better Anime - início" className="shrink-0">
+        <img src={logo} alt="Better Anime" className="h-[72px] w-auto max-w-[180px] object-contain drop-shadow-[0_4px_6px_rgba(0,0,0,0.8)] max-md:h-12" />
+      </Link>
+    );
   return (
     <Link
       to="/"
