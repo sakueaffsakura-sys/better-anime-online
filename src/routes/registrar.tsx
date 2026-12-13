@@ -57,7 +57,7 @@ function RegisterPage() {
       title="Criar Conta"
       side={{ title: "Já possui uma conta?", text: "Entre e continue assistindo.", to: "/login", action: "Login" }}
     >
-      <form onSubmit={(e) => void submit(e)} className="mx-auto flex w-full max-w-[400px] flex-col gap-4">
+      <form onSubmit={(e) => void submit(e)} className="flex w-full flex-col gap-4 md:w-1/2">
         <label className="relative block w-full">
           <User className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />
           <input required maxLength={40} autoComplete="name" placeholder="Nome" value={name} onChange={(e) => setName(e.target.value)} className={`${authInput} pl-9`} />

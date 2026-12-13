@@ -57,7 +57,7 @@ function LoginPage() {
       title="Fazer Login"
       side={{ title: "Não possui uma conta?", text: "Cadastre-se agora!", to: "/registrar", action: "Cadastrar" }}
     >
-      <form onSubmit={(e) => void submit(e)} className="mx-auto flex w-full max-w-[400px] flex-col gap-4">
+      <form onSubmit={(e) => void submit(e)} className="flex w-full flex-col gap-4 md:w-1/2">
         <label className="relative block w-full">
           <Mail className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />
           <input type="email" required autoComplete="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} className={`${authInput} pl-9`} />
@@ -70,7 +70,7 @@ function LoginPage() {
           <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="h-3.5 w-3.5" />
           Lembrar de mim
         </label>
-        <button type="button" onClick={() => void forgot()} className="text-center text-sm text-white/80 hover:text-white">
+        <button type="button" onClick={() => void forgot()} className="mb-[25px] self-center text-[14.4px] text-white/70 transition-colors duration-[600ms] hover:text-white">
           Esqueceu sua senha?
         </button>
         <button disabled={busy} className={authButton}>{busy ? "Entrando..." : "Login"}</button>
