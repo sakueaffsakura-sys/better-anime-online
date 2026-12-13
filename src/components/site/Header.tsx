@@ -7,12 +7,14 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { listQuery, PLAY_STORE } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { Logo } from "./Logo";
+import { SearchBox } from "./SearchBox";
 
 const round = "flex h-10 w-10 items-center justify-center rounded-full bg-card text-foreground transition-colors hover:bg-primary";
 
@@ -22,7 +24,6 @@ export function Header() {
   const qc = useQueryClient();
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [q, setQ] = useState("");
 
   const random = async () => {
     try {
@@ -34,12 +35,6 @@ export function Header() {
     }
   };
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!q.trim()) return;
-    setSearchOpen(false);
-    void navigate({ to: "/busca", search: { q: q.trim() } });
-  };
 
   const navLink = "text-sm font-medium text-muted-foreground hover:text-foreground";
 
@@ -52,7 +47,7 @@ export function Header() {
         <Logo />
         <nav className="hidden items-center gap-6 md:flex">
           <Link to="/" className={navLink} activeProps={{ className: "text-foreground" }} activeOptions={{ exact: true }}>
-            Home
+            Início
           </Link>
           <DropdownMenu>
             <DropdownMenuTrigger className={`${navLink} flex items-center gap-1 outline-hidden`}>
@@ -61,6 +56,7 @@ export function Header() {
             <DropdownMenuContent>
               <DropdownMenuItem asChild><Link to="/animes">Animes</Link></DropdownMenuItem>
               <DropdownMenuItem asChild><Link to="/filmes">Filmes</Link></DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem asChild><Link to="/todos">Todos</Link></DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -68,7 +64,10 @@ export function Header() {
           <Link to="/contato" className={navLink}>Contato</Link>
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <button className={round} aria-label="Pesquisar" onClick={() => setSearchOpen((v) => !v)}>
+          <div className="hidden w-56 lg:block">
+            <SearchBox />
+          </div>
+          <button className={`${round} lg:hidden`} aria-label="Pesquisar" onClick={() => setSearchOpen((v) => !v)}>
             <Search className="h-4 w-4" />
           </button>
           <button className={round} aria-label="Anime aleatório" onClick={() => void random()}>
@@ -95,20 +94,14 @@ export function Header() {
         </div>
       </div>
       {searchOpen && (
-        <form onSubmit={submit} className="mx-auto flex max-w-7xl gap-2 px-4 pb-3">
-          <input
-            autoFocus
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Pesquise por título..."
-            className="h-10 flex-1 rounded-md border border-input bg-card px-3 text-sm outline-hidden focus:border-primary"
-          />
-          <button className="rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground">Buscar</button>
-        </form>
+        <div className="mx-auto max-w-7xl px-4 pb-3 lg:hidden">
+          <SearchBox autoFocus onDone={() => setSearchOpen(false)} />
+        </div>
       )}
+
       {mobileOpen && (
         <nav className="flex flex-col gap-3 border-t border-border px-4 py-4 md:hidden">
-          <Link to="/" className={navLink} onClick={() => setMobileOpen(false)}>Home</Link>
+          <Link to="/" className={navLink} onClick={() => setMobileOpen(false)}>Início</Link>
           <Link to="/animes" className={navLink} onClick={() => setMobileOpen(false)}>Animes</Link>
           <Link to="/filmes" className={navLink} onClick={() => setMobileOpen(false)}>Filmes</Link>
           <Link to="/todos" className={navLink} onClick={() => setMobileOpen(false)}>Todos</Link>

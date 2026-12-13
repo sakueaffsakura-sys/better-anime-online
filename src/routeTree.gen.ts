@@ -14,6 +14,7 @@ import { Route as AnimesRouteImport } from './routes/animes'
 import { Route as BuscaRouteImport } from './routes/busca'
 import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as FilmesRouteImport } from './routes/filmes'
+import { Route as LancamentosRouteImport } from './routes/lancamentos'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as NovaSenhaRouteImport } from './routes/nova-senha'
 import { Route as PerfilRouteImport } from './routes/perfil'
@@ -21,6 +22,7 @@ import { Route as RegistrarRouteImport } from './routes/registrar'
 import { Route as TodosRouteImport } from './routes/todos'
 import { Route as AnimeIdRouteImport } from './routes/anime/$id'
 import { Route as AssistirAnimeIdEpisodeIdRouteImport } from './routes/assistir/$animeId/$episodeId'
+import { Route as EpisodioAnimeIdSeasonNumberRouteImport } from './routes/episodio/$animeId/$season/$number'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -45,6 +47,11 @@ const ContatoRoute = ContatoRouteImport.update({
 const FilmesRoute = FilmesRouteImport.update({
   id: '/filmes',
   path: '/filmes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LancamentosRoute = LancamentosRouteImport.update({
+  id: '/lancamentos',
+  path: '/lancamentos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -83,6 +90,12 @@ const AssistirAnimeIdEpisodeIdRoute =
     path: '/assistir/$animeId/$episodeId',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EpisodioAnimeIdSeasonNumberRoute =
+  EpisodioAnimeIdSeasonNumberRouteImport.update({
+    id: '/episodio/$animeId/$season/$number',
+    path: '/episodio/$animeId/$season/$number',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -90,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/busca': typeof BuscaRoute
   '/contato': typeof ContatoRoute
   '/filmes': typeof FilmesRoute
+  '/lancamentos': typeof LancamentosRoute
   '/login': typeof LoginRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/perfil': typeof PerfilRoute
@@ -97,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/todos': typeof TodosRoute
   '/anime/$id': typeof AnimeIdRoute
   '/assistir/$animeId/$episodeId': typeof AssistirAnimeIdEpisodeIdRoute
+  '/episodio/$animeId/$season/$number': typeof EpisodioAnimeIdSeasonNumberRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -104,6 +119,7 @@ export interface FileRoutesByTo {
   '/busca': typeof BuscaRoute
   '/contato': typeof ContatoRoute
   '/filmes': typeof FilmesRoute
+  '/lancamentos': typeof LancamentosRoute
   '/login': typeof LoginRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/perfil': typeof PerfilRoute
@@ -111,6 +127,7 @@ export interface FileRoutesByTo {
   '/todos': typeof TodosRoute
   '/anime/$id': typeof AnimeIdRoute
   '/assistir/$animeId/$episodeId': typeof AssistirAnimeIdEpisodeIdRoute
+  '/episodio/$animeId/$season/$number': typeof EpisodioAnimeIdSeasonNumberRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -119,6 +136,7 @@ export interface FileRoutesById {
   '/busca': typeof BuscaRoute
   '/contato': typeof ContatoRoute
   '/filmes': typeof FilmesRoute
+  '/lancamentos': typeof LancamentosRoute
   '/login': typeof LoginRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/perfil': typeof PerfilRoute
@@ -126,6 +144,7 @@ export interface FileRoutesById {
   '/todos': typeof TodosRoute
   '/anime/$id': typeof AnimeIdRoute
   '/assistir/$animeId/$episodeId': typeof AssistirAnimeIdEpisodeIdRoute
+  '/episodio/$animeId/$season/$number': typeof EpisodioAnimeIdSeasonNumberRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -135,6 +154,7 @@ export interface FileRouteTypes {
     | '/busca'
     | '/contato'
     | '/filmes'
+    | '/lancamentos'
     | '/login'
     | '/nova-senha'
     | '/perfil'
@@ -142,6 +162,7 @@ export interface FileRouteTypes {
     | '/todos'
     | '/anime/$id'
     | '/assistir/$animeId/$episodeId'
+    | '/episodio/$animeId/$season/$number'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -149,6 +170,7 @@ export interface FileRouteTypes {
     | '/busca'
     | '/contato'
     | '/filmes'
+    | '/lancamentos'
     | '/login'
     | '/nova-senha'
     | '/perfil'
@@ -156,6 +178,7 @@ export interface FileRouteTypes {
     | '/todos'
     | '/anime/$id'
     | '/assistir/$animeId/$episodeId'
+    | '/episodio/$animeId/$season/$number'
   id:
     | '__root__'
     | '/'
@@ -163,6 +186,7 @@ export interface FileRouteTypes {
     | '/busca'
     | '/contato'
     | '/filmes'
+    | '/lancamentos'
     | '/login'
     | '/nova-senha'
     | '/perfil'
@@ -170,6 +194,7 @@ export interface FileRouteTypes {
     | '/todos'
     | '/anime/$id'
     | '/assistir/$animeId/$episodeId'
+    | '/episodio/$animeId/$season/$number'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -178,6 +203,7 @@ export interface RootRouteChildren {
   BuscaRoute: typeof BuscaRoute
   ContatoRoute: typeof ContatoRoute
   FilmesRoute: typeof FilmesRoute
+  LancamentosRoute: typeof LancamentosRoute
   LoginRoute: typeof LoginRoute
   NovaSenhaRoute: typeof NovaSenhaRoute
   PerfilRoute: typeof PerfilRoute
@@ -185,6 +211,7 @@ export interface RootRouteChildren {
   TodosRoute: typeof TodosRoute
   AnimeIdRoute: typeof AnimeIdRoute
   AssistirAnimeIdEpisodeIdRoute: typeof AssistirAnimeIdEpisodeIdRoute
+  EpisodioAnimeIdSeasonNumberRoute: typeof EpisodioAnimeIdSeasonNumberRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -222,6 +249,13 @@ declare module '@tanstack/react-router' {
       path: '/filmes'
       fullPath: '/filmes'
       preLoaderRoute: typeof FilmesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lancamentos': {
+      id: '/lancamentos'
+      path: '/lancamentos'
+      fullPath: '/lancamentos'
+      preLoaderRoute: typeof LancamentosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -273,6 +307,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AssistirAnimeIdEpisodeIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/episodio/$animeId/$season/$number': {
+      id: '/episodio/$animeId/$season/$number'
+      path: '/episodio/$animeId/$season/$number'
+      fullPath: '/episodio/$animeId/$season/$number'
+      preLoaderRoute: typeof EpisodioAnimeIdSeasonNumberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -282,6 +323,7 @@ const rootRouteChildren: RootRouteChildren = {
   BuscaRoute: BuscaRoute,
   ContatoRoute: ContatoRoute,
   FilmesRoute: FilmesRoute,
+  LancamentosRoute: LancamentosRoute,
   LoginRoute: LoginRoute,
   NovaSenhaRoute: NovaSenhaRoute,
   PerfilRoute: PerfilRoute,
@@ -289,6 +331,7 @@ const rootRouteChildren: RootRouteChildren = {
   TodosRoute: TodosRoute,
   AnimeIdRoute: AnimeIdRoute,
   AssistirAnimeIdEpisodeIdRoute: AssistirAnimeIdEpisodeIdRoute,
+  EpisodioAnimeIdSeasonNumberRoute: EpisodioAnimeIdSeasonNumberRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

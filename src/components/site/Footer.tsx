@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { PLAY_STORE, PRIVACY } from "@/lib/api";
-import { Logo } from "./Logo";
 
 export function GooglePlayBadge() {
   return (
@@ -25,18 +24,19 @@ export function GooglePlayBadge() {
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-border diagonal-texture">
-      <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 py-10 md:flex-row md:justify-between">
-        <div className="flex flex-col items-center gap-2 md:items-start">
-          <Logo />
-          <p className="text-sm font-semibold">Better Anime</p>
-          <p className="text-xs text-muted-foreground">© Better Anime 2026</p>
+    <footer className="relative mt-16 overflow-hidden border-t border-border">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_oklab,var(--primary)_22%,transparent),transparent_70%)]" />
+      <div className="relative mx-auto flex max-w-7xl flex-col items-center gap-5 px-4 py-12 text-center">
+        <div>
+          <Link to="/" className="text-3xl font-light">Better Anime</Link>
+          <p className="mt-1 text-xs text-muted-foreground">© Copyright Better Anime 2026 - Todos os direitos reservados</p>
         </div>
-        <nav className="flex flex-wrap justify-center gap-5 text-sm text-muted-foreground">
-          <Link to="/" className="hover:text-foreground">Home</Link>
-          <Link to="/animes" className="hover:text-foreground">Animes</Link>
-          <a href={PRIVACY} target="_blank" rel="noreferrer" className="hover:text-foreground">Política de Privacidade</a>
-          <Link to="/contato" className="hover:text-foreground">Contato</Link>
+        <nav aria-label="Mapa do site" className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
+          <Link to="/" className="hover:text-primary">Início</Link>
+          <Link to="/animes" className="hover:text-primary">Animes</Link>
+          <Link to="/lancamentos" className="hover:text-primary">Lançamentos</Link>
+          <a href={PRIVACY} target="_blank" rel="noreferrer" className="hover:text-primary">Política de Privacidade</a>
+          <Link to="/contato" className="hover:text-primary">Contato</Link>
         </nav>
         <GooglePlayBadge />
       </div>

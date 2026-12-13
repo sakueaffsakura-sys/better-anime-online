@@ -1,54 +1,73 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { ArrowDown, Play } from "lucide-react";
+import { useEffect, useState } from "react";
 import { releasesQuery, titleOf } from "@/lib/api";
 
-const DAYS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+const DAYS = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
 
+// Calendário como o clássico: barra azul que abre, dias na coluna da esquerda e a lista do dia à direita.
 export function ReleaseCalendar() {
   const [open, setOpen] = useState(false);
+  const [day, setDay] = useState(0);
   const { data, isLoading } = useQuery({ ...releasesQuery(), enabled: open });
-  const byDay = DAYS.map((_, d) =>
-    (data ?? [])
-      .filter((a) => a.next_air?.date && new Date(`${a.next_air.date}T12:00:00`).getDay() === d)
-      .toSorted((a, b) => (a.next_air?.time ?? "").localeCompare(b.next_air?.time ?? "")),
-  );
+
+  useEffect(() => setDay(new Date().getDay()), []);
+
+  const list = (data ?? [])
+    .filter((a) => a.next_air?.date && new Date(`${a.next_air.date}T12:00:00`).getDay() === day)
+    .toSorted((a, b) => (a.next_air?.time ?? "").localeCompare(b.next_air?.time ?? ""));
+
   return (
-    <section className="my-8">
+    <section className="my-6">
       <button
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between rounded-md bg-primary px-5 py-3 font-bold text-primary-foreground"
+        className="flex w-full items-center justify-center gap-3 rounded-md bg-primary px-5 py-3 text-lg text-primary-foreground hover:bg-primary/90"
       >
-        <span className="flex items-center gap-2"><CalendarDays className="h-5 w-5" /> Calendário de lançamentos</span>
-        <ChevronDown className={`h-5 w-5 transition-transform ${open ? "rotate-180" : ""}`} />
+        Calendário de lançamentos
+        <ArrowDown className={`h-5 w-5 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="mt-2 grid gap-2 rounded-md bg-card p-3 sm:grid-cols-2 lg:grid-cols-7">
-          {isLoading && <p className="p-4 text-sm text-muted-foreground">Carregando...</p>}
-          {!isLoading &&
-            DAYS.map((day, d) => (
-              <div key={day} className="min-w-0 rounded-md bg-background p-2">
-                <h4 className="mb-2 text-center text-sm font-bold">{day}</h4>
-                <ul className="space-y-2">
-                  {(byDay[d] ?? []).map((a) => (
-                    <li key={a.id}>
-                      <Link to="/anime/$id" params={{ id: a.id }} className="flex gap-2 rounded p-1 hover:bg-accent">
-                        {a.poster_src && <img src={a.poster_src} alt="" loading="lazy" className="h-12 w-8 shrink-0 rounded object-cover" />}
-                        <span className="min-w-0">
-                          <span className="line-clamp-2 text-xs font-medium">{titleOf(a.titles)}</span>
-                          <span className="text-[11px] text-muted-foreground">
-                            {a.next_air?.time?.slice(0, 5)} {a.next_air?.is_new_season ? "• Nova temporada" : ""}
-                          </span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                  {(byDay[d] ?? []).length === 0 && <li className="text-center text-xs text-muted-foreground">—</li>}
-                </ul>
-              </div>
+        <div className="mt-3 flex gap-4 rounded-md bg-card p-3">
+          <div role="tablist" aria-label="Dias da semana" className="flex shrink-0 flex-col gap-1">
+            {DAYS.map((d, i) => (
+              <button
+                key={d}
+                role="tab"
+                aria-selected={day === i}
+                onClick={() => setDay(i)}
+                className={`rounded-md px-4 py-2 text-sm font-bold ${day === i ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent"}`}
+              >
+                {d}
+              </button>
             ))}
+          </div>
+          <div role="tabpanel" className="min-w-0 flex-1">
+            {isLoading && <p className="p-4 text-sm text-muted-foreground">Carregando...</p>}
+            {!isLoading && list.length === 0 && <p className="p-4 text-sm text-muted-foreground">Nenhum lançamento neste dia.</p>}
+            <ul>
+              {list.map((a) => (
+                <li key={a.id} className="flex items-center gap-4 border-b border-border py-3 last:border-0">
+                  <p className="w-20 shrink-0 text-xs text-muted-foreground">
+                    Aprox.<br />
+                    <span className="text-sm font-semibold text-foreground">{a.next_air?.time?.slice(0, 5) ?? "--:--"}</span> (BR)
+                  </p>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium">{titleOf(a.titles)}</p>
+                    <span className="text-xs text-gold">{a.next_air?.is_new_season ? "Nova temporada" : "Episódio Novo"}</span>
+                  </div>
+                  <Link
+                    to="/anime/$id"
+                    params={{ id: a.id }}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground"
+                  >
+                    <Play className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Assistir</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       )}
     </section>

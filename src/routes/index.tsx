@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { homeQuery } from "@/lib/api";
 import { HeroStrip } from "@/components/site/HeroStrip";
 import { ReleaseCalendar } from "@/components/site/ReleaseCalendar";
-import { EpisodeCard, ScrollRow } from "@/components/site/Rows";
+import { EpisodeCard, NewAnimeCard, ScrollRow, SectionTitle } from "@/components/site/Rows";
+import { AppModal } from "@/components/site/AppModal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -19,25 +20,39 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
+const SPECIAL = new Set(["new-episodes", "new-animes"]);
+
 function Home() {
   const { data, error } = useQuery(homeQuery());
   const latest = data?.carousels.find((c) => c.key === "new-episodes");
+  const added = data?.carousels.find((c) => c.key === "new-animes");
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6">
-      {error && <p className="py-10 text-center text-muted-foreground">{error.message}</p>}
-      {data ? <HeroStrip items={data.hero} /> : <div className="h-[420px] animate-pulse rounded-md bg-card" />}
-      <ReleaseCalendar />
-      {latest && (
-        <section>
-          <h2 className="mb-4 text-xl font-bold">Últimos Lançamentos</h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {latest.items.slice(0, 16).map((it, i) => <EpisodeCard key={`${it.id}-${i}`} item={it} />)}
-          </div>
-        </section>
-      )}
-      {data?.carousels.filter((c) => c.key !== "new-episodes").map((c) => (
-        <ScrollRow key={c.key} title={c.title} items={c.items} {...(c.sub ? { sub: c.sub } : {})} />
-      ))}
-    </div>
+    <>
+      <AppModal />
+      {data ? <HeroStrip items={data.hero} /> : <div className="h-[300px] animate-pulse bg-card md:h-[420px]" />}
+      <div className="mx-auto max-w-7xl px-4">
+        {error && <p className="py-10 text-center text-muted-foreground">{error.message}</p>}
+        <ReleaseCalendar />
+        {latest && (
+          <section className="my-10">
+            <SectionTitle title="Últimos Lançamentos" more="/lancamentos" />
+            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              {latest.items.slice(0, 12).map((it, i) => <EpisodeCard key={`${it.id}-${i}`} item={it} />)}
+            </div>
+          </section>
+        )}
+        {added && (
+          <section className="my-10">
+            <SectionTitle title="Últimos animes" more="/animes" />
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+              {added.items.slice(0, 12).map((it) => <NewAnimeCard key={it.id} item={it} />)}
+            </div>
+          </section>
+        )}
+        {data?.carousels.filter((c) => !SPECIAL.has(c.key)).map((c) => (
+          <ScrollRow key={c.key} title={c.title} items={c.items} {...(c.sub ? { sub: c.sub } : {})} />
+        ))}
+      </div>
+    </>
   );
 }
