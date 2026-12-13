@@ -39,7 +39,7 @@ export function Header() {
 
   return (
     <header className="relative z-40 diagonal-texture">
-      <div className="mx-auto flex h-[148px] max-w-[1140px] items-center gap-10 px-4 max-md:h-20 max-md:gap-4">
+      <div className="mx-auto flex h-[177px] max-w-[1140px] items-center gap-10 px-4 max-md:h-20 max-md:gap-4">
         <button className="md:hidden" aria-label="Abrir menu" onClick={() => setMobileOpen((v) => !v)}>
           {mobileOpen ? <X /> : <Menu />}
         </button>
@@ -64,12 +64,12 @@ export function Header() {
         </nav>
         <div className="ml-auto flex items-center gap-4">
           <button
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#191a22] text-white hover:bg-primary"
+            className="flex h-10 w-10 items-center justify-center text-white hover:text-primary"
             aria-label="Pesquisar"
             aria-expanded={searchOpen}
             onClick={() => setSearchOpen((v) => !v)}
           >
-            <Search className="h-[18px] w-[18px]" />
+            <Search className="h-5 w-5" strokeWidth={3} />
           </button>
           <button className="text-white hover:text-primary" aria-label="Anime aleatório" title="Anime Aleatório" onClick={() => void random()}>
             <Dices className="h-6 w-6" />

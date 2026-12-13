@@ -38,17 +38,17 @@ function Home() {
         {error && <p className="py-10 text-center text-muted-foreground">{error.message}</p>}
         <ReleaseCalendar />
         {latest && (
-          <section className="my-10">
+          <section className="mt-12">
             <SectionTitle title="Últimos Lançamentos" more="/lancamentos" />
-            <div className="grid gap-x-7 gap-y-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <div className="grid gap-x-[30px] gap-y-[13px] sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {latest.items.slice(0, 12).map((it, i) => <EpisodeCard key={`${it.id}-${i}`} item={it} />)}
             </div>
           </section>
         )}
         {added && (
-          <section className="my-10">
+          <section className="mt-14">
             <SectionTitle title="Últimos animes" more="/animes" />
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+            <div className="grid grid-cols-2 gap-x-[30px] gap-y-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
               {added.items.slice(0, 12).map((it) => <NewAnimeCard key={it.id} item={it} />)}
             </div>
           </section>

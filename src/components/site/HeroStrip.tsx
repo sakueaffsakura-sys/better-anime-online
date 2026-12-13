@@ -13,7 +13,7 @@ function HeroCard({ item, index }: { item: AnimeItem; index: number }) {
   const { data } = useQuery(animeQuery(item.id));
   const hero = data?.hero;
   const title = titleOf(item.titles);
-  const image = item.backdrop_src ?? hero?.backdrop_src ?? item.poster_src;
+  const image = item.poster_src ?? item.backdrop_src ?? hero?.backdrop_src;
   const genres = item.genres ?? hero?.genres ?? [];
   const synopsis = item.synopsis ?? hero?.synopsis;
   return (
@@ -24,10 +24,10 @@ function HeroCard({ item, index }: { item: AnimeItem; index: number }) {
           alt={title}
           loading={index < 3 ? "eager" : "lazy"}
           fetchPriority={index === 0 ? "high" : "auto"}
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-cover object-[center_20%] group-hover:object-center"
         />
       )}
-      <div className="absolute inset-0 bg-black/35 transition-colors duration-500 group-hover:bg-transparent group-hover:bg-linear-to-r group-hover:from-[#12131a]/95 group-hover:via-[#12131a]/70 group-hover:to-transparent" />
+      <div className="absolute inset-0 bg-transparent transition-colors duration-500 group-hover:bg-transparent group-hover:bg-linear-to-r group-hover:from-[#12131a]/95 group-hover:via-[#12131a]/70 group-hover:to-transparent" />
       <div className="absolute inset-y-0 left-0 flex w-full max-w-[420px] flex-col justify-center gap-3 p-7 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
         <p className="flex items-center gap-1.5 text-xs text-white">
           <Clock className="h-3.5 w-3.5" /> {runtimeText(item.runtime ?? hero?.runtime)}
