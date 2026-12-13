@@ -107,34 +107,34 @@ function WatchPage() {
   const runtime = durationText(anime.data?.hero.runtime);
 
   return (
-    <div className="mx-auto max-w-[1140px] px-4 pb-10 pt-4">
-      <p className="text-[14px] text-white/80">
+    <div className="mx-auto max-w-[1140px] px-4 pb-10 pt-12">
+      <p className="pr-[3px] text-[14.4px] font-light text-[#e1e1e1]">
         {movie ? "Filme" : "Anime"}{runtime ? <> - Duração: <span className="text-white">{runtime}</span></> : null}
       </p>
-      <div className="mt-8 flex flex-wrap items-baseline gap-x-3">
-        <h1 className="text-[34px] font-medium leading-tight">
-          <Link to="/anime/$id" params={{ id: animeId }} className="hover:text-primary">{title || "…"}</Link>
+      <div className="flex flex-wrap items-center pt-5">
+        <h1 className="text-[35.2px] font-medium leading-[42.24px]">
+          <Link to="/anime/$id" params={{ id: animeId }}>{title || "…"}</Link>
         </h1>
-        <span className="text-[16px] text-white/85">- {label}</span>
+        <span className="pl-2.5 text-base font-light"><span className="pr-2.5">-</span>{label}</span>
       </div>
-      <p className="text-[14px] text-white/70">
+      <p className="pr-[3px] text-[14.4px] font-light text-[#e1e1e1]">
         Ano - <span className="text-white">{yearOf(anime.data?.hero.published_at)}</span>&nbsp;&nbsp; Qualidade - <span className="text-white">HD</span>
       </p>
-      <div className="mt-4 flex items-center gap-3">
+      <div className="my-5 flex items-center">
         <ShareButtons title={`${title} - ${label}`} />
       </div>
 
       <div className="mb-4 mt-2 flex items-center justify-between">
         {prev ? (
-          <Link to="/assistir/$animeId/$episodeId" params={{ animeId, episodeId: prev.id }} className="group flex items-center gap-2 text-[18px] text-white/80 hover:text-white">
-            <span className="flex h-[44px] w-[44px] items-center justify-center rounded-full border-2 border-white"><ArrowLeft className="h-5 w-5" strokeWidth={3} /></span>
+          <Link to="/assistir/$animeId/$episodeId" params={{ animeId, episodeId: prev.id }} className="flex items-center gap-2.5 text-[17.92px] text-white/[0.67] hover:text-white">
+            <span className="flex h-[45px] w-[45px] items-center justify-center rounded-[30px] border border-white text-white"><ArrowLeft className="h-[18px] w-[18px]" strokeWidth={3} /></span>
             Anterior
           </Link>
         ) : <span />}
         {next && (
-          <Link to="/assistir/$animeId/$episodeId" params={{ animeId, episodeId: next.id }} className="group flex items-center gap-2 text-[18px] text-white/80 hover:text-white">
+          <Link to="/assistir/$animeId/$episodeId" params={{ animeId, episodeId: next.id }} className="flex items-center gap-2.5 text-[17.92px] text-white/[0.67] hover:text-white">
             Próximo
-            <span className="flex h-[44px] w-[44px] items-center justify-center rounded-full border-2 border-white"><ArrowRight className="h-5 w-5" strokeWidth={3} /></span>
+            <span className="flex h-[45px] w-[45px] items-center justify-center rounded-[30px] border border-white text-white"><ArrowRight className="h-[18px] w-[18px]" strokeWidth={3} /></span>
           </Link>
         )}
       </div>
@@ -149,7 +149,7 @@ function WatchPage() {
         <p className="flex aspect-video items-center justify-center bg-black/40 text-white/60">Este episódio ainda não está disponível.</p>
       )}
 
-      <div className="mt-5 flex flex-wrap gap-2.5">
+      <div className="mt-[9px] flex flex-wrap">
         {streams.map((s) => {
           const name = labelOf(s.audio);
           const active = s === stream;
@@ -160,7 +160,7 @@ function WatchPage() {
                 setLang(name);
                 saveLang(name);
               }}
-              className={`h-[38px] rounded-[4px] border px-3 text-[16px] ${active ? "border-[#0d6efd] bg-[#0d6efd] text-white" : "border-white/30 text-white/50 hover:text-white"}`}
+              className={`mr-2 rounded-[4px] border px-3 py-1.5 text-base ${active ? "border-[#007bff] bg-[#007bff] text-white" : "border-[#6c757d] text-[#6c757d] hover:bg-[#6c757d] hover:text-white"}`}
             >
               {name}
             </button>
@@ -169,7 +169,7 @@ function WatchPage() {
       </div>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
         {stream?.qualities?.length ? (
-          <span className="rounded-full border border-white/60 px-5 py-1.5 text-[14px]">Até {stream.qualities.at(-1)?.replace(/-x264$/, "")}</span>
+          <span className="rounded-[28px] border border-white/40 px-5 py-0.5 text-[14.4px] font-light leading-[28px]">Até {stream.qualities.at(-1)?.replace(/-x264$/, "")}</span>
         ) : <span />}
         <ReportProblem episodeKey={`${path}:${season}:${number}`} animePath={path} animeTitle={title} episodeLabel={label} />
       </div>

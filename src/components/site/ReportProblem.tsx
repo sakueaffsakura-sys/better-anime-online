@@ -56,8 +56,8 @@ export function ReportProblem({ episodeKey, animePath, animeTitle, episodeLabel 
 
   return (
     <>
-      <button onClick={start} className="inline-flex items-center gap-3 text-[18px] text-white/85 hover:text-white">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#ffc107] text-sm font-bold text-white">!</span>
+      <button onClick={start} className="inline-flex items-center gap-4 text-[17.92px] text-white/[0.67] hover:text-white">
+        <span className="flex h-7 w-7 items-center justify-center rounded-[30px] border border-white bg-[#ffc107] text-[11.2px] font-black text-white">!</span>
         Reportar Problema
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
