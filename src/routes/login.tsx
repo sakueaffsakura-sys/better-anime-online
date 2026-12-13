@@ -57,7 +57,7 @@ function LoginPage() {
       title="Fazer Login"
       side={{ title: "Não possui uma conta?", text: "Cadastre-se agora!", to: "/registrar", action: "Cadastrar" }}
     >
-      <form onSubmit={(e) => void submit(e)} className="flex w-full flex-col gap-4 md:w-1/2">
+      <form onSubmit={(e) => void submit(e)} className="flex w-1/2 flex-col gap-4 max-[800px]:w-3/4">
         <label className="relative block w-full">
           <Mail className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />
           <input type="email" required autoComplete="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} className={`${authInput} pl-9`} />

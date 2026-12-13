@@ -101,16 +101,18 @@ export function EpisodeList({ animeId, episodes, currentId, movie = false, markA
                 <button
                   onClick={() => toggle(e)}
                   aria-pressed={seen}
+                  aria-label="Visto"
                   className="ml-[5px] inline-flex shrink-0 items-center gap-2 rounded-[3px] bg-[#ffc107] px-2.5 py-[5px] text-[14.4px] text-[#212529] transition-colors duration-[600ms] hover:bg-[#e0a800]"
                 >
-                  {seen ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />} Visto
+                  {seen ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />} <span className="max-md:hidden">Visto</span>
                 </button>
                 <Link
                   to="/assistir/$animeId/$episodeId"
                   params={{ animeId, episodeId: e.id }}
+                  aria-label="Assistir"
                   className="ml-[5px] inline-flex shrink-0 items-center gap-2 rounded-[3px] bg-[var(--ba-btn)] px-2.5 py-[5px] text-[14.4px] text-white transition-colors duration-[600ms] hover:bg-[var(--ba-btn-hover)]"
                 >
-                  <Play className="h-3.5 w-3.5 fill-current" /> Assistir
+                  <Play className="h-3.5 w-3.5 fill-current" /> <span className="max-md:hidden">Assistir</span>
                 </Link>
               </li>
             );

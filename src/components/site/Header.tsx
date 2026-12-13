@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, Menu, Search, User, X } from "lucide-react";
+import { ChevronDown, Search, User } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import {
@@ -41,12 +41,24 @@ export function Header() {
 
   return (
     <header className="relative z-40">
-      <div className="mx-auto flex h-[146px] max-w-[1140px] items-center px-4 max-md:h-20 max-md:gap-4">
-        <button className="md:hidden" aria-label="Abrir menu" onClick={() => setMobileOpen((v) => !v)}>
-          {mobileOpen ? <X /> : <Menu />}
+      {/* Celular/tablet (< 992px), como o clássico: botão ☰ com borda e logo na 1ª linha, busca/dado/conta na 2ª;
+          o menu abre empurrando o conteúdo para baixo. */}
+      <div className="mx-auto flex max-w-[1140px] flex-wrap items-center px-[31px] py-8 lg:h-[146px] lg:flex-nowrap lg:px-4 lg:py-0">
+        <button
+          className="flex h-10 w-14 items-center justify-center rounded-[4px] border border-white/10 lg:hidden"
+          aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={mobileOpen}
+          onClick={() => setMobileOpen((v) => !v)}
+        >
+          <svg viewBox="0 0 30 30" className="h-[30px] w-[30px]" aria-hidden="true">
+            <path stroke="rgba(255,255,255,0.5)" strokeLinecap="round" strokeMiterlimit="10" strokeWidth="2" d="M4 7h22M4 15h22M4 23h22" />
+          </svg>
         </button>
-        <Logo />
-        <nav className="ml-9 hidden items-center md:flex" aria-label="Navegação do site">
+        {mobileOpen && <MobileMenu discord={discord} onClose={close} />}
+        <div className={`py-[5px] pr-5 lg:p-0 ${mobileOpen ? "" : "max-lg:ml-[73px]"}`}>
+          <Logo />
+        </div>
+        <nav className="ml-9 hidden items-center lg:flex" aria-label="Navegação do site">
           <Link to="/" className={navLink} activeProps={{ className: "!text-white" }} activeOptions={{ exact: true }}>
             Home
           </Link>
@@ -70,7 +82,7 @@ export function Header() {
           )}
           <Link to="/contato" className={navLink}>Contato</Link>
         </nav>
-        <div className="ml-auto flex items-center">
+        <div className="flex items-center max-lg:basis-full lg:ml-auto">
           {/* Busca como o clássico: bolinha de 40px que abre um campo de 250px no próprio cabeçalho. */}
           <div className={`relative mr-2.5 h-10 transition-all duration-1000 ${searchOpen ? "w-[250px] max-md:w-[180px]" : "w-10"}`}>
             {searchOpen ? (
@@ -113,17 +125,31 @@ export function Header() {
           </DropdownMenu>
         </div>
       </div>
-      {mobileOpen && (
-        <nav className="flex flex-col gap-3 border-t border-border px-4 py-4 md:hidden" aria-label="Menu">
-          <Link to="/" className={navLink} onClick={close}>Home</Link>
-          <Link to="/animes" className={navLink} onClick={close}>Animes</Link>
-          <Link to="/filmes" className={navLink} onClick={close}>Filmes</Link>
-          <Link to="/todos" className={navLink} onClick={close}>Todos</Link>
-          <a href={PLAY_STORE} target="_blank" rel="noreferrer" className={navLink} onClick={close}>Aplicativo</a>
-          {discord && <a href={discord} target="_blank" rel="noreferrer" className={navLink} onClick={close}>Discord</a>}
-          <Link to="/contato" className={navLink} onClick={close}>Contato</Link>
-        </nav>
-      )}
     </header>
+  );
+}
+
+// Menu do celular como o do clássico: lista à esquerda, links 40px (padding 8px 0), "Lista" abre os subitens.
+function MobileMenu({ discord, onClose }: { discord: string; onClose: () => void }) {
+  const [listOpen, setListOpen] = useState(false);
+  const item = "block py-2 text-base text-white/50 hover:text-white/75";
+  const sub = "block px-6 py-1 text-base text-white hover:bg-white/5";
+  return (
+    <nav className="basis-full lg:hidden" aria-label="Menu">
+      <Link to="/" className={item} activeProps={{ className: "!text-white" }} activeOptions={{ exact: true }} onClick={onClose}>Home</Link>
+      <button type="button" className={`${item} flex items-center gap-1`} aria-expanded={listOpen} onClick={() => setListOpen((v) => !v)}>
+        Lista <ChevronDown className={`h-3.5 w-3.5 transition-transform ${listOpen ? "rotate-180" : ""}`} />
+      </button>
+      {listOpen && (
+        <div className="mb-2 rounded-[4px] bg-[#1b1c26] py-2">
+          <Link to="/animes" className={sub} onClick={onClose}>Animes</Link>
+          <Link to="/filmes" className={sub} onClick={onClose}>Filmes</Link>
+          <Link to="/todos" className={sub} onClick={onClose}>Todos</Link>
+        </div>
+      )}
+      <a href={PLAY_STORE} target="_blank" rel="noreferrer" className={item} onClick={onClose}>Aplicativo</a>
+      {discord && <a href={discord} target="_blank" rel="noreferrer" className={item} onClick={onClose}>Discord</a>}
+      <Link to="/contato" className={item} onClick={onClose}>Contato</Link>
+    </nav>
   );
 }

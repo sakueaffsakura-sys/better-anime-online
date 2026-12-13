@@ -79,11 +79,11 @@ export function Footer() {
         <span className="pt-1 text-[12.8px] text-[#ccc]">© Copyright Better Anime 2026 - Todos os direitos reservados</span>
       </div>
       <nav aria-label="Mapa do site" className="relative z-[2] mb-4">
-        <ul className="flex flex-wrap justify-center pb-5">
-          <li className="pr-[15px]"><Link to="/" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Home</Link></li>
-          <li className="pr-[15px]"><Link to="/animes" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Animes</Link></li>
-          <li className="pr-[15px]"><a href={PRIVACY} target="_blank" rel="noreferrer" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Política de Privacidade</a></li>
-          <li className="pr-[15px]"><Link to="/termos" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Termos de Uso</Link></li>
+        <ul className="flex flex-wrap justify-center pb-5 max-sm:flex-col max-sm:items-center">
+          <li className="pr-[15px] max-sm:pr-0"><Link to="/" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Home</Link></li>
+          <li className="pr-[15px] max-sm:pr-0"><Link to="/animes" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Animes</Link></li>
+          <li className="pr-[15px] max-sm:pr-0"><a href={PRIVACY} target="_blank" rel="noreferrer" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Política de Privacidade</a></li>
+          <li className="pr-[15px] max-sm:pr-0"><Link to="/termos" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Termos de Uso</Link></li>
           <li><Link to="/contato" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Contato</Link></li>
         </ul>
       </nav>

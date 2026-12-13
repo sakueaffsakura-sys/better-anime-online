@@ -67,7 +67,7 @@ function AnimePage() {
 
   return (
     <div className="mx-auto max-w-[1140px] px-4 xl:px-0 pb-10 pt-12">
-      <div className="flex gap-5 max-md:flex-col-reverse">
+      <div className="flex gap-5 max-md:flex-col-reverse max-md:gap-0">
         <div className="min-w-0 flex-1">
           <p className="pr-[3px] text-[14.4px] font-light text-[#e1e1e1]">
             {isMovie ? "Filme" : "Anime"}{runtime ? <> - Duração: <span className="text-white">{runtime}</span></> : null}
@@ -87,7 +87,7 @@ function AnimePage() {
             </button>
             <ShareButtons title={title} />
           </div>
-          {h.synopsis && <p className="mb-2.5 mt-[35px] max-w-[75%] text-[14.4px] font-light leading-[21.6px] text-[#e1e1e1] max-md:max-w-full">{h.synopsis}</p>}
+          {h.synopsis && <p className="mb-2.5 mt-[35px] max-w-[75%] text-[14.4px] font-light leading-[21.6px] text-[#e1e1e1] max-lg:max-w-[80%] max-lg:text-base max-lg:leading-6 max-md:max-w-full">{h.synopsis}</p>}
           <div className="mb-2.5 flex max-w-[600px] flex-wrap">
             {h.genres?.map((g) => (
               <span key={g} className="mb-2.5 mr-2.5 inline-block cursor-default rounded-[5px] border border-white/20 px-2.5 py-[5px] text-xs transition-all duration-300 hover:border-[var(--ba-bar)] hover:bg-[var(--ba-bar)] hover:shadow-[0_0_30px_0_var(--ba-bar)]">{g}</span>
@@ -102,8 +102,8 @@ function AnimePage() {
             ))}
           </dl>
         </div>
-        <div className="flex w-[250px] shrink-0 flex-col items-center max-md:mx-auto">
-          {h.poster_src && <img src={h.poster_src} alt={title} className="h-[250px] w-[185px] rounded-[6px] object-cover" />}
+        <div className="flex w-[250px] shrink-0 flex-col items-center max-lg:w-[173px] max-md:mx-auto max-md:pb-10">
+          {h.poster_src && <img src={h.poster_src} alt={title} className="h-[250px] w-[185px] rounded-[6px] object-cover max-lg:w-[173px]" />}
           {h.score ? (
             <p className="mt-2.5 w-full rounded-[11px] border border-white/40 py-0.5 text-center text-[14.4px] font-light">Nota {h.score.toFixed(1)}</p>
           ) : null}

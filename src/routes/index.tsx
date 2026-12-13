@@ -44,7 +44,7 @@ function Home() {
         {added && (
           <section className="mt-14">
             <SectionTitle title="Últimos animes" more="/animes" />
-            <div className="grid grid-cols-2 gap-x-[30px] sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            <div className="grid grid-cols-2 gap-x-[30px] sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
               {added.items.slice(0, 12).map((it) => <NewAnimeCard key={it.id} item={it} />)}
             </div>
           </section>

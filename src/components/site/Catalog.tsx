@@ -72,10 +72,10 @@ export function Catalog({
         </button>
       </div>
       <div className="mb-5 mt-2.5 flex flex-wrap">
-        <div className="mb-[5px] w-1/2 pr-[9px] sm:w-1/4 lg:w-[14.2857%]"><Picker placeholder="Gêneros" options={genres} value={genre} onChange={setGenre} /></div>
-        <div className="mb-[5px] w-1/2 pr-[9px] sm:w-1/4 lg:w-[14.2857%]"><Picker placeholder="Ano" options={YEARS} value={year} onChange={setYear} /></div>
-        <div className="mb-[5px] w-1/2 pr-[9px] sm:w-1/4 lg:w-[14.2857%]"><Picker placeholder="Idioma" options={LANGS} value={lang} onChange={setLang} /></div>
-        <div className="mb-[5px] w-1/2 pr-[9px] sm:w-1/4 lg:w-[14.2857%]">
+        <div className="mb-[5px] w-1/2 pr-[9px] max-md:even:pr-0 md:w-1/4 lg:w-[14.2857%]"><Picker placeholder="Gêneros" options={genres} value={genre} onChange={setGenre} /></div>
+        <div className="mb-[5px] w-1/2 pr-[9px] max-md:even:pr-0 md:w-1/4 lg:w-[14.2857%]"><Picker placeholder="Ano" options={YEARS} value={year} onChange={setYear} /></div>
+        <div className="mb-[5px] w-1/2 pr-[9px] max-md:even:pr-0 md:w-1/4 lg:w-[14.2857%]"><Picker placeholder="Idioma" options={LANGS} value={lang} onChange={setLang} /></div>
+        <div className="mb-[5px] w-1/2 pr-[9px] max-md:even:pr-0 md:w-1/4 lg:w-[14.2857%]">
           <button onClick={filter} className="h-9 w-full rounded-[4px] bg-[var(--ba-btn)] px-3 py-1.5 text-base text-white hover:bg-[var(--ba-btn-hover)]">
             Filtrar
           </button>
