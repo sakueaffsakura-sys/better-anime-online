@@ -2,10 +2,11 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { animeQuery, buildSources, episodeQuery, introOf, titleOf, variantsQuery, yearOf } from "@/lib/api";
-import { manualIntroQuery, useEpisodeRating } from "@/lib/episodeExtras";
+import { animeQuery, buildSources, episodeQuery, introOf, titleOf, variantsQuery, yearOf, type Stream, type VideoSource } from "@/lib/api";
+import { customMediaQuery, manualIntroQuery, useEpisodeRating } from "@/lib/episodeExtras";
 import { animePath, isWatched, recordHistory, setWatched, useLibrary } from "@/lib/library";
 import { RatingRow, VideoPlayer, type PlayerEpisode } from "@/components/site/VideoPlayer";
+import { EmbedPlayer } from "@/components/site/EmbedPlayer";
 import { EpisodeList, episodeLabel } from "@/components/site/EpisodeList";
 import { Comments } from "@/components/site/Comments";
 import { ReportProblem } from "@/components/site/ReportProblem";
@@ -26,6 +27,8 @@ export const Route = createFileRoute("/assistir/$animeId/$episodeId")({
 });
 
 const LANG_KEY = "ba_audio";
+type Choice = { label: string; kind: "api" | "video" | "embed"; url: string; qualities: string[]; chapters: Stream["chapters"] };
+
 const labelOf = (audio: string) => (audio.toLowerCase().startsWith("dub") ? "Dublado" : audio.toLowerCase().startsWith("leg") ? "Legendado" : "Original");
 
 function readLang() {
@@ -58,13 +61,6 @@ function WatchPage() {
 
   useEffect(() => setLang(readLang()), []);
 
-  const streams = useMemo(() => (episode.data?.streams ?? []).filter((s) => !s.is_offline && s.url.startsWith("https://")), [episode.data]);
-  const stream = streams.find((s) => labelOf(s.audio) === lang) ?? streams[0];
-  // Qualidades do vídeo escolhido (uma por fonte), para o player não depender da playlist misturada.
-  const variants = useQuery(variantsQuery(stream?.url ?? ""));
-  const sources = useMemo(() => (stream ? buildSources(stream.url, variants.data ?? []) : []), [stream, variants.data]);
-  const sourcesReady = !stream || variants.isFetched;
-
   const ordered = useMemo(
     () => (anime.data?.episodes ?? []).toSorted((a, b) => a.season - b.season || a.number - b.number),
     [anime.data],
@@ -73,10 +69,36 @@ function WatchPage() {
   const current = ordered[index];
   const prev = index > 0 ? ordered[index - 1] : undefined;
   const next = index >= 0 ? ordered[index + 1] : undefined;
-
-  const title = anime.data ? titleOf(anime.data.hero.titles) : episode.data ? titleOf(episode.data.anime.titles) : "";
   const season = current?.season ?? episode.data?.season ?? 1;
   const number = current?.number ?? episode.data?.number ?? 1;
+
+  // Idiomas: os da API e os players próprios do painel (aba Mídias); o do painel vence no mesmo idioma.
+  const custom = useQuery(customMediaQuery(animeId));
+  const choices = useMemo<Choice[]>(() => {
+    const list: Choice[] = (episode.data?.streams ?? [])
+      .filter((s) => !s.is_offline && s.url.startsWith("https://"))
+      .map((s) => ({ label: labelOf(s.audio), kind: "api", url: s.url, qualities: s.qualities ?? [], chapters: s.chapters ?? null }));
+    for (const m of custom.data ?? []) {
+      if (m.season !== season || m.number !== number) continue;
+      const c: Choice = { label: labelOf(m.audio), kind: m.kind, url: m.url, qualities: [], chapters: null };
+      const i = list.findIndex((x) => x.label === c.label);
+      if (i >= 0) list[i] = c;
+      else list.push(c);
+    }
+    return list;
+  }, [episode.data, custom.data, season, number]);
+  const stream = choices.find((c) => c.label === lang) ?? choices[0];
+  // Qualidades do vídeo escolhido (uma por fonte), para o player não depender da playlist misturada.
+  const variants = useQuery(variantsQuery(stream?.kind === "api" ? stream.url : ""));
+  const sources = useMemo<VideoSource[]>(() => {
+    if (!stream) return [];
+    if (stream.kind !== "api") return [{ url: stream.url, label: "Padrão", height: 0 }];
+    return buildSources(stream.url, variants.data ?? []);
+  }, [stream, variants.data]);
+  const sourcesReady = !stream || stream.kind !== "api" || variants.isFetched;
+  const waiting = (!episode.data && !episode.error) || custom.isPending;
+
+  const title = anime.data ? titleOf(anime.data.hero.titles) : episode.data ? titleOf(episode.data.anime.titles) : "";
   const path = animePath(animeId);
   const poster = anime.data?.hero.poster_src ?? episode.data?.anime.poster_src ?? "";
 
@@ -103,7 +125,7 @@ function WatchPage() {
           episode: number,
           episodeId,
           episodeTitle: current?.title ?? episode.data?.title ?? "",
-          language: stream ? labelOf(stream.audio) : "",
+          language: stream ? stream.label : "",
           position,
           duration,
           time: Date.now(),
@@ -163,12 +185,10 @@ function WatchPage() {
         )}
       </div>
 
-      {episode.error ? (
-        <p className="flex aspect-video items-center justify-center bg-black/40 text-white/60">{episode.error.message}</p>
-      ) : !episode.data ? (
+      {waiting || (stream && !sourcesReady) ? (
         <div className="aspect-video animate-pulse bg-black/40" />
-      ) : stream && !sourcesReady ? (
-        <div className="aspect-video animate-pulse bg-black/40" />
+      ) : stream?.kind === "embed" ? (
+        <EmbedPlayer key={stream.url} url={stream.url} title={`${title} - ${label}`} />
       ) : stream ? (
         <VideoPlayer
           key={stream.url}
@@ -180,8 +200,8 @@ function WatchPage() {
           number={number}
           episodes={playerEpisodes}
           currentId={episodeId}
-          languages={streams.map((s) => labelOf(s.audio))}
-          language={labelOf(stream.audio)}
+          languages={choices.map((c) => c.label)}
+          language={stream.label}
           intro={intro}
           rating={rating}
           hasNext={!!next}
@@ -198,7 +218,9 @@ function WatchPage() {
           onProgress={onProgress}
         />
       ) : (
-        <p className="flex aspect-video items-center justify-center bg-black/40 text-white/60">Este episódio ainda não está disponível.</p>
+        <p className="flex aspect-video items-center justify-center bg-black/40 px-4 text-center text-white/60">
+          {episode.error && !(episode.error instanceof Error && episode.error.message.startsWith("Não encontramos")) ? episode.error.message : "Este episódio ainda não está disponível."}
+        </p>
       )}
 
       <div className="mt-3 min-[672px]:hidden">
@@ -206,8 +228,8 @@ function WatchPage() {
       </div>
 
       <div className="mt-[9px] flex flex-wrap">
-        {streams.map((s) => {
-          const name = labelOf(s.audio);
+        {choices.map((s) => {
+          const name = s.label;
           const active = s === stream;
           return (
             <button
@@ -225,7 +247,7 @@ function WatchPage() {
         })}
       </div>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        {stream?.qualities?.length ? (
+        {stream?.qualities.length ? (
           <span className="rounded-[28px] border border-white/40 px-5 py-0.5 text-[14.4px] font-light leading-[28px]">Até {stream.qualities.at(-1)?.replace(/-x264$/, "")}</span>
         ) : <span />}
         <ReportProblem episodeKey={episodeKey} animePath={path} animeTitle={title} episodeLabel={label} request={reportRequest} />

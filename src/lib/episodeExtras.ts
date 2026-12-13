@@ -77,3 +77,29 @@ export function useEpisodeRating(episodeKey: string, animePath: string, animeTit
 
   return { rating: userId ? (rating.data ?? null) : null, rate };
 }
+
+const MediaRow = z.object({
+  season: z.number(),
+  number: z.number(),
+  audio: z.string(),
+  kind: z.enum(["video", "embed"]).catch("video"),
+  url: z.string(),
+});
+export type CustomMedia = z.infer<typeof MediaRow>;
+
+/** Players próprios cadastrados no painel (aba Mídias) para os episódios deste anime. */
+export const customMediaQuery = (animeId: string) =>
+  queryOptions({
+    queryKey: ["custom-media", animeId],
+    queryFn: async (): Promise<CustomMedia[]> => {
+      const { data, error } = await supabase()
+        .from("episode_media")
+        .select("season,number,audio,kind,url")
+        .eq("anime_id", animeId)
+        .limit(2000);
+      if (error) return [];
+      const rows = z.array(MediaRow).safeParse(data ?? []);
+      return rows.success ? rows.data.filter((r) => r.url.startsWith("https://")) : [];
+    },
+    staleTime: 60 * 1000,
+  });
