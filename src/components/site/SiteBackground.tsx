@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { capaOf, useSiteConfig } from "@/lib/siteConfig";
 
-/** Raiz do site: aplica o tema do painel (Natal = destaques vermelhos, como o Better Anime clássico). */
+/** Raiz do site: aplica a cor escolhida no painel (Natal = destaques vermelhos, Original = azul). */
 export function ThemeRoot({ children }: { children: ReactNode }) {
-  const natal = useSiteConfig()?.seasonal_theme === "natal";
+  const natal = useSiteConfig()?.site_color === "natal";
   return (
     <div data-theme={natal ? "natal" : "padrao"} className="ba-theme relative isolate flex min-h-screen flex-col">
       {children}
@@ -19,7 +19,7 @@ export function SiteBackground() {
   const image = capaOf(cfg);
   const stripe = cfg?.bg_stripe_color ?? "#1B3A6B";
   // "Escurecimento" do painel: 80% deixa a imagem com 20% de opacidade, como no original.
-  const opacity = 1 - (cfg?.bg_dim ?? 80) / 100;
+  const opacity = 1 - (cfg?.site_bg_dim ?? 80) / 100;
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70vh] overflow-hidden">
       {image ? (
@@ -37,12 +37,12 @@ export function SiteBackground() {
 
 type Flake = { left: number; size: number; opacity: number; dx: number; duration: number; delay: number };
 
-// Tema de Natal: neve caindo por cima da página (não bloqueia cliques). Some com "reduzir movimento".
+// Neve ligada no painel: flocos caindo por cima da página (não bloqueia cliques). Some com "reduzir movimento".
 export function Snow() {
   const cfg = useSiteConfig();
   const [flakes, setFlakes] = useState<Flake[]>([]);
-  const on = cfg?.seasonal_theme === "natal";
-  const amount = cfg?.snow_amount ?? 40;
+  const on = cfg?.site_snow ?? false;
+  const amount = cfg?.site_snow_amount ?? 40;
 
   useEffect(() => {
     if (!on || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

@@ -1,17 +1,12 @@
 import { Link } from "@tanstack/react-router";
+import { logoOf, useSiteConfig } from "@/lib/siteConfig";
 
-// Logo do site (public/logo.png, 163x72, já com sombra).
-// O logo enviado no painel continua valendo para o app; o site usa sempre este arquivo.
+// Logo do site: o enviado no painel (Aparência > Site) ou o logo padrão (public/logo.png, 163x72).
 export function Logo() {
+  const src = logoOf(useSiteConfig());
   return (
     <Link to="/" aria-label="Better Anime - início" className="shrink-0">
-      <img
-        src="/logo.png"
-        alt="Better Anime"
-        width={163}
-        height={72}
-        className="h-[72px] w-[163px] object-contain max-md:h-12 max-md:w-auto"
-      />
+      <img src={src} alt="Better Anime" className="h-[72px] w-auto max-w-[200px] object-contain max-md:h-12" />
     </Link>
   );
 }
