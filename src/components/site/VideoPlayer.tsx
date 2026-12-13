@@ -110,6 +110,7 @@ export function VideoPlayer(props: Props) {
   const [autoNextCancelled, setAutoNextCancelled] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [compact, setCompact] = useState(false);
+  const [wide, setWide] = useState(true);
 
   const bump = () => setTouch((t) => t + 1);
   const hasMedia = !error && !loading;
@@ -230,11 +231,14 @@ export function VideoPlayer(props: Props) {
     return () => window.clearTimeout(t);
   }, [flash.key, flash.side]);
 
-  // Largura do player: estreito (celular em pé) usa os controles compactos do app.
+  // Largura do player: estreito (celular em pé) usa os controles compactos do app; nomes das ações só se couberem.
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setCompact(el.clientWidth < 640));
+    const ro = new ResizeObserver(() => {
+      setCompact(el.clientWidth < 640);
+      setWide(el.clientWidth >= 860);
+    });
     ro.observe(el);
     const fs = () => setFullscreen(document.fullscreenElement === el);
     document.addEventListener("fullscreenchange", fs);
@@ -499,11 +503,11 @@ export function VideoPlayer(props: Props) {
               </IconBtn>
             </div>
             <div className="flex items-center justify-between pb-0.5">
-              <Action icon={<Gauge />} label={`Velocidade (${speedLabel(speed)})`} short={speedLabel(speed)} landscape={landscape} onClick={() => openPanel("speed")} />
-              <Action icon={<ListVideo />} label="Episódios" landscape={landscape} onClick={() => openPanel("episodes")} />
-              <Action icon={<Captions />} label="Idioma e legendas" landscape={landscape} onClick={() => openPanel("language")} />
-              <Action icon={<Proportions />} label="Ajustar tela" landscape={landscape} disabled={!hasMedia} onClick={() => { setZoomed((z) => !z); bump(); }} />
-              <Action icon={<StepForward />} label="Próx. ep." landscape={landscape} disabled={!hasNext} onClick={onNext} />
+              <Action icon={<Gauge />} label={`Velocidade (${speedLabel(speed)})`} short={speedLabel(speed)} landscape={landscape} wide={wide} onClick={() => openPanel("speed")} />
+              <Action icon={<ListVideo />} label="Episódios" landscape={landscape} wide={wide} onClick={() => openPanel("episodes")} />
+              <Action icon={<Captions />} label="Idioma e legendas" landscape={landscape} wide={wide} onClick={() => openPanel("language")} />
+              <Action icon={<Proportions />} label="Ajustar tela" landscape={landscape} wide={wide} disabled={!hasMedia} onClick={() => { setZoomed((z) => !z); bump(); }} />
+              <Action icon={<StepForward />} label="Próx. ep." landscape={landscape} wide={wide} disabled={!hasNext} onClick={onNext} />
             </div>
           </div>
         </div>

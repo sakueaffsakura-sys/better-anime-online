@@ -78,7 +78,7 @@ export function RatingRow({ rating, onRate, onReport }: { rating: number | null;
   );
 }
 
-export function Action({ icon, label, short, landscape, disabled, onClick }: { icon: ReactNode; label: string; short?: string; landscape: boolean; disabled?: boolean; onClick: () => void }) {
+export function Action({ icon, label, short, landscape, wide, disabled, onClick }: { icon: ReactNode; label: string; short?: string; landscape: boolean; wide: boolean; disabled?: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -89,7 +89,7 @@ export function Action({ icon, label, short, landscape, disabled, onClick }: { i
       style={{ color: disabled ? INACTIVE : "#FFFFFF" }}
     >
       {icon}
-      {landscape ? <span className="ml-2 text-sm font-medium">{label}</span> : short ? <span className="ml-1 text-xs">{short}</span> : null}
+      {wide ? <span className="ml-2 whitespace-nowrap text-sm font-medium">{label}</span> : short ? <span className={`ml-1 whitespace-nowrap ${landscape ? "text-sm" : "text-xs"}`}>{short}</span> : null}
     </button>
   );
 }

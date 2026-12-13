@@ -196,7 +196,7 @@ function WatchPage() {
         <p className="flex aspect-video items-center justify-center bg-black/40 text-white/60">Este episódio ainda não está disponível.</p>
       )}
 
-      <div className="mt-3 md:hidden">
+      <div className="mt-3 min-[672px]:hidden">
         <RatingRow rating={rating} onRate={(v) => void rate(v)} onReport={() => openReport()} />
       </div>
 
