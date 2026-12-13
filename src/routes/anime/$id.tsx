@@ -1,6 +1,6 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Heart, Play } from "lucide-react";
+import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { animeQuery, titleOf, yearOf, type AnimeDetail } from "@/lib/api";
 import { animePath, isFavorite, toggleFavorite, useLibrary } from "@/lib/library";
@@ -27,6 +27,7 @@ const STATUS: Record<string, string> = { airing: "Em lançamento", completed: "C
 function infoRows(d: AnimeDetail) {
   const h = d.hero;
   const alt = [h.titles.JP, h.titles.US].filter((t): t is string => !!t && t !== titleOf(h.titles));
+  if (alt.length === 0) alt.push(titleOf(h.titles));
   return [
     ["Título Alternativo", alt.join(" / ")],
     ["Episódios", d.format === "movie" ? "" : String(d.episodes.length)],
@@ -34,7 +35,6 @@ function infoRows(d: AnimeDetail) {
     ["Idioma", h.audio ?? ""],
     ["Tipo", d.format === "movie" ? "Filme" : (d.format ?? "TV").toUpperCase()],
     ["Classificação", h.age_rating ? (/^\d+$/.test(h.age_rating) ? `${h.age_rating} anos` : h.age_rating) : ""],
-    ["Nota", h.score ? h.score.toFixed(1) : ""],
   ].filter(([, v]) => v);
 }
 
@@ -51,8 +51,6 @@ function AnimePage() {
   const title = titleOf(h.titles);
   const path = animePath(id);
   const fav = isFavorite(lib, path);
-  const resume = lib.history.find((x) => x.ref.path === path && x.episodeId);
-  const first = h.first_episode ?? data.episodes[0];
   const isMovie = data.format === "movie";
 
   const favorite = () => {
@@ -88,16 +86,6 @@ function AnimePage() {
               <Heart className={`h-4 w-4 ${fav ? "fill-current" : ""}`} />
             </button>
             <ShareButtons title={title} />
-            {(resume ?? first) && (
-              <Link
-                to="/assistir/$animeId/$episodeId"
-                params={{ animeId: id, episodeId: resume?.episodeId ?? String(first?.id) }}
-                className="ml-2 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold uppercase text-primary-foreground hover:bg-primary/90"
-              >
-                <Play className="h-3.5 w-3.5 fill-current" />
-                {resume ? `Continuar ${resume.season > 1 ? `T${resume.season} ` : ""}EP ${resume.episode}` : "Assistir"}
-              </Link>
-            )}
           </div>
           {h.synopsis && <p className="mt-6 line-clamp-5 text-[14px] leading-relaxed text-white/85">{h.synopsis}</p>}
           <div className="mt-2 flex flex-wrap gap-1.5">

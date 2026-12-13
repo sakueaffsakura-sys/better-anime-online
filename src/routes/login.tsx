@@ -57,16 +57,16 @@ function LoginPage() {
       title="Fazer Login"
       side={{ title: "Não possui uma conta?", text: "Cadastre-se agora!", to: "/registrar", action: "Cadastrar" }}
     >
-      <form onSubmit={(e) => void submit(e)} className="mx-auto flex max-w-md flex-col gap-4">
-        <label className="relative">
+      <form onSubmit={(e) => void submit(e)} className="mx-auto flex w-full max-w-[400px] flex-col gap-4">
+        <label className="relative block w-full">
           <Mail className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />
           <input type="email" required autoComplete="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} className={`${authInput} pl-9`} />
         </label>
-        <label className="relative">
+        <label className="relative block w-full">
           <Lock className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />
           <input type="password" required autoComplete="current-password" placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} className={`${authInput} pl-9`} />
         </label>
-        <label className="flex items-center gap-2 text-[15px]">
+        <label className="flex items-center gap-2 text-[15px] font-normal text-white">
           <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="h-3.5 w-3.5" />
           Lembrar de mim
         </label>

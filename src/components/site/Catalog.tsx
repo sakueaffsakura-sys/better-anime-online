@@ -55,7 +55,7 @@ export function Catalog({
 
   return (
     <div className="mx-auto max-w-[1140px] px-4 pb-10">
-      <h1 className="pb-12 pt-2 text-center text-[32px] font-normal">
+      <h1 className="-mt-6 pb-11 text-center text-[32px] font-normal">
         Assistir {kind === "filmes" ? "Filmes" : "Animes"} Online
       </h1>
       <div className="relative">

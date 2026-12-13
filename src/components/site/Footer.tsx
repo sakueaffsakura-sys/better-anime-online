@@ -27,10 +27,12 @@ export function GooglePlayBadge() {
 
 export function Footer() {
   return (
-    <footer className="relative mt-16 overflow-hidden bg-[#0c0d14]">
+    <footer className="relative mt-16 overflow-hidden bg-linear-to-b from-transparent via-[#0d0f18] to-[#0b0c14]">
       {/* Céu noturno com lua, desenhado em CSS. */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_115%,#5c6680_0,#2a3045_18%,transparent_42%),radial-gradient(ellipse_at_15%_90%,#1c2131_0,transparent_45%),radial-gradient(ellipse_at_85%_90%,#1c2131_0,transparent_45%)]" />
-      <div className="absolute left-1/2 top-[38%] h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,#3a4258_0,#1d2232_55%,transparent_70%)] opacity-70" />
+      {/* Lua: disco escuro com a borda iluminada, como no fundo do clássico. */}
+      <div className="absolute left-1/2 top-[30%] h-[640px] w-[640px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,#1a1f2e_0,#1a1f2e_58%,#59637d_66%,rgba(89,99,125,0.25)_70%,transparent_76%)] opacity-80" />
+      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-[radial-gradient(ellipse_at_8%_100%,#3a4256_0,transparent_45%),radial-gradient(ellipse_at_92%_100%,#3a4256_0,transparent_45%)] opacity-70" />
       <div className="relative mx-auto flex max-w-[1140px] flex-col items-center gap-4 px-4 py-14 text-center">
         <div>
           <Link to="/" className="text-[30px] font-normal text-white">Better Anime</Link>

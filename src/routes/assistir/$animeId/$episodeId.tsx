@@ -169,7 +169,7 @@ function WatchPage() {
       </div>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
         {stream?.qualities?.length ? (
-          <span className="rounded-full border border-white/60 px-5 py-1.5 text-[14px]">Até {stream.qualities.at(-1)}</span>
+          <span className="rounded-full border border-white/60 px-5 py-1.5 text-[14px]">Até {stream.qualities.at(-1)?.replace(/-x264$/, "")}</span>
         ) : <span />}
         <ReportProblem episodeKey={`${path}:${season}:${number}`} animePath={path} animeTitle={title} episodeLabel={label} />
       </div>
