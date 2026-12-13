@@ -1,4 +1,3 @@
-import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -23,13 +22,13 @@ export function Picker({
   const current = options.find((o) => o.value === value);
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger className="flex h-[35px] w-full items-center justify-between rounded-[4px] bg-[#2b2c36] px-3 text-left text-[15px] text-white/85 outline-hidden">
+      <PopoverTrigger className="flex h-9 w-full items-center justify-between rounded-[4px] bg-[#282730] px-3 py-1.5 text-left text-base text-white outline-hidden">
         <span className="truncate">{current && value ? current.label : placeholder}</span>
-        <ChevronDown className="h-4 w-4 shrink-0 fill-current" />
+        <span aria-hidden="true" className="ml-2 h-0 w-0 border-x-4 border-t-4 border-x-transparent border-t-white" />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] min-w-40 border-0 bg-[#1b1c26] p-2">
-        <Command className="bg-transparent">
-          {searchable && <CommandInput placeholder="" className="h-9 rounded-[4px] bg-[#2b2c36]" />}
+      <PopoverContent align="start" className="max-h-[60vh] w-[var(--radix-popover-trigger-width)] min-w-40 border-0 bg-[#282730] p-2 text-white">
+        <Command className="bg-transparent text-white">
+          {searchable && <CommandInput placeholder="" className="h-9 rounded-[4px] bg-[#403f49] text-white" />}
           <CommandList className="mt-1 max-h-60">
             <CommandEmpty>Nada encontrado.</CommandEmpty>
             <CommandItem
@@ -38,7 +37,7 @@ export function Picker({
                 onChange("");
                 setOpen(false);
               }}
-              className="text-[15px]"
+              className="text-base text-white data-[selected=true]:bg-[#403f49] data-[selected=true]:text-white"
             >
               Todos
             </CommandItem>
@@ -50,7 +49,7 @@ export function Picker({
                   onChange(o.value);
                   setOpen(false);
                 }}
-                className={`text-[15px] ${o.value === value ? "text-primary" : ""}`}
+                className={`text-base data-[selected=true]:bg-[#403f49] data-[selected=true]:text-white ${o.value === value ? "bg-white !text-black" : "text-white"}`}
               >
                 {o.label}
               </CommandItem>

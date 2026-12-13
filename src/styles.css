@@ -162,14 +162,22 @@ body {
 
 /* Cor de destaque do Better Anime: azul no tema padrão, vermelho no tema de Natal (painel > Aparência). */
 .ba-theme {
-  --ba: #1638d4;
+  --ba: #0b36cd;
   --ba-hover: #2a4cf0;
+  --ba-dark: #032086;
+  --ba-btn: #193186;
+  --ba-btn-hover: #0228ae;
+  --ba-page-glow: rgba(15, 7, 148, 0.8);
   --ba-glow: rgba(22, 56, 212, 0.8);
   --ba-grad: linear-gradient(0deg, rgba(51, 85, 212, 0.5), #0b37ff);
 }
 .ba-theme[data-theme="natal"] {
   --ba: #b31b1b;
   --ba-hover: #d12a2a;
+  --ba-dark: #7a0f0f;
+  --ba-btn: #8b1515;
+  --ba-btn-hover: #b31b1b;
+  --ba-page-glow: rgba(148, 7, 66, 0.8);
   --ba-glow: rgba(148, 7, 66, 0.8);
   --ba-grad: linear-gradient(0deg, rgba(212, 51, 51, 0.5), #ff0000);
 }
