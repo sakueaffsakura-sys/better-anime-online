@@ -44,12 +44,13 @@ export function useSiteConfig() {
 /** Só aceita links https (o painel já exige isso ao salvar). */
 export const safeLink = (url: string) => (/^https:\/\/[^\s]+$/.test(url) ? url : "");
 
-// Capa do topo do site: imagem enviada no painel, a árvore de Natal do site ou listras ("").
+// Capa do topo do site: imagem enviada no painel, a árvore de Natal ou o fundo azul listrado do clássico.
 export const NATAL_CAPA = "/capa-natal.jpg";
+export const ORIGINAL_CAPA = "/img/xfundo2.webp";
 export function capaOf(cfg: SiteConfig | null): string {
   const bg = cfg?.site_bg ?? "";
   if (bg.startsWith("https://")) return bg;
-  return bg === "natal" ? NATAL_CAPA : "";
+  return bg === "natal" ? NATAL_CAPA : ORIGINAL_CAPA;
 }
 
 /** Logo do site: o enviado no painel ou o logo padrão do site. */

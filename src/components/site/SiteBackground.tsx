@@ -11,25 +11,16 @@ export function ThemeRoot({ children }: { children: ReactNode }) {
   );
 }
 
-// Capa do topo (painel > Aparência), como o "banner-background" clássico: imagem em 70% da altura
-// da tela, bem apagada, sumindo em degradê para o fundo. No Natal sem capa no painel, usa a árvore
-// de Natal do site. Sem imagem, usa as listras na cor escolhida.
+// Capa do topo (painel > Aparência > Site), como o "banner-background" clássico: imagem em 70% da altura
+// da tela, bem apagada (opacidade 0,2 no original), sumindo em degradê para o fundo.
 export function SiteBackground() {
   const cfg = useSiteConfig();
   const image = capaOf(cfg);
-  const stripe = cfg?.bg_stripe_color ?? "#1B3A6B";
   // "Escurecimento" do painel: 80% deixa a imagem com 20% de opacidade, como no original.
   const opacity = 1 - (cfg?.site_bg_dim ?? 80) / 100;
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70vh] overflow-hidden">
-      {image ? (
-        <img src={image} alt="" className="h-full w-full object-cover" style={{ opacity }} />
-      ) : (
-        <div
-          className="absolute inset-0"
-          style={{ backgroundImage: `repeating-linear-gradient(135deg, transparent 0 3.3px, ${stripe}61 3.3px 4.5px)` }}
-        />
-      )}
+      {image && <img src={image} alt="" className="h-full w-full object-cover" style={{ opacity }} />}
       <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-[#131219] to-[rgba(34,38,47,0)]" />
     </div>
   );
