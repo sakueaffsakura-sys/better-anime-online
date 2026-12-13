@@ -40,3 +40,10 @@ export function useSiteConfig() {
 
 /** Só aceita links https (o painel já exige isso ao salvar). */
 export const safeLink = (url: string) => (/^https:\/\/[^\s]+$/.test(url) ? url : "");
+
+// Capa do site: a do painel quando houver; no tema de Natal sem capa no painel, a árvore de Natal do site.
+export const NATAL_CAPA = "/capa-natal.jpg";
+export function capaOf(cfg: SiteConfig | null): string {
+  if (cfg?.bg_image_url) return cfg.bg_image_url;
+  return cfg?.seasonal_theme === "natal" ? NATAL_CAPA : "";
+}

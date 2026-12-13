@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { PLAY_STORE, PRIVACY } from "@/lib/api";
-import { safeLink, useSiteConfig } from "@/lib/siteConfig";
+import { capaOf, safeLink, useSiteConfig } from "@/lib/siteConfig";
 
 // Selo "Disponível no Google Play" no estilo oficial (fundo preto, borda cinza).
 export function GooglePlayBadge() {
@@ -51,7 +51,7 @@ function SocialLinks() {
 // Rodapé como o clássico: imagem de fundo (a capa do painel) sob um véu escuro, metade de cima
 // sumindo para a cor da página, logo em texto, mapa do site, selo do Google Play e redes.
 export function Footer() {
-  const image = useSiteConfig()?.bg_image_url;
+  const image = capaOf(useSiteConfig());
   return (
     <footer className="relative mt-16 flex w-full flex-col items-center overflow-hidden py-10">
       {image ? (

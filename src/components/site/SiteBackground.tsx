@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { useSiteConfig } from "@/lib/siteConfig";
+import { capaOf, useSiteConfig } from "@/lib/siteConfig";
 
 /** Raiz do site: aplica o tema do painel (Natal = destaques vermelhos, como o Better Anime clássico). */
 export function ThemeRoot({ children }: { children: ReactNode }) {
@@ -12,10 +12,11 @@ export function ThemeRoot({ children }: { children: ReactNode }) {
 }
 
 // Capa do topo (painel > Aparência), como o "banner-background" clássico: imagem em 70% da altura
-// da tela, bem apagada, sumindo em degradê para o fundo. Sem imagem, usa as listras na cor escolhida.
+// da tela, bem apagada, sumindo em degradê para o fundo. No Natal sem capa no painel, usa a árvore
+// de Natal do site. Sem imagem, usa as listras na cor escolhida.
 export function SiteBackground() {
   const cfg = useSiteConfig();
-  const image = cfg?.bg_image_url ?? "";
+  const image = capaOf(cfg);
   const stripe = cfg?.bg_stripe_color ?? "#1B3A6B";
   // "Escurecimento" do painel: 80% deixa a imagem com 20% de opacidade, como no original.
   const opacity = 1 - (cfg?.bg_dim ?? 80) / 100;
