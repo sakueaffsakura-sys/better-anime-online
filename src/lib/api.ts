@@ -4,8 +4,24 @@ import { z } from "zod";
 const BASE = "https://rexhwwqjmblsmwfyfnwo.supabase.co/functions/v1/anime-api";
 
 // Respostas validadas com zod: campos ausentes ou nulos viram opcionais, campos extras são mantidos.
-const str = z.string().nullish();
+// Campos com tipo diferente do esperado viram null em vez de derrubar a página inteira.
+const str = z.string().nullish().catch(null);
+const num = z.number().nullish().catch(null);
 const id = z.union([z.string(), z.number()]).transform(String);
+
+// Duração: número em minutos ou texto da API ("1h 59min", "49min") → minutos.
+const runtime = z
+  .union([z.number(), z.string()])
+  .nullish()
+  .transform((v) => {
+    if (typeof v === "number") return v;
+    if (!v) return null;
+    const h = /(\d+)\s*h/i.exec(v)?.[1];
+    const m = /(\d+)\s*min/i.exec(v)?.[1];
+    const total = (h ? Number(h) * 60 : 0) + (m ? Number(m) : 0);
+    return total || (/^\d+$/.test(v.trim()) ? Number(v) : null);
+  })
+  .catch(null);
 
 const TitlesSchema = z.looseObject({ BR: str, JP: str, US: str });
 
@@ -20,15 +36,15 @@ const AnimeItemSchema = z.looseObject({
   status: str,
   published_at: str,
   last_episode_at: str,
-  most_liked: z.boolean().nullish(),
-  season: z.number().nullish(),
-  number: z.number().nullish(),
+  most_liked: z.boolean().nullish().catch(null),
+  season: num,
+  number: num,
   created_at: str,
   synopsis: str,
-  runtime: z.number().nullish(),
-  genres: z.array(z.string()).nullish(),
-  episodes_count: z.number().nullish(),
-  next_air: z.looseObject({ date: str, time: str, is_new_season: z.boolean().nullish() }).nullish(),
+  runtime,
+  genres: z.array(z.string()).nullish().catch(null),
+  episodes_count: num,
+  next_air: z.looseObject({ date: str, time: str, is_new_season: z.boolean().nullish().catch(null) }).nullish().catch(null),
 });
 
 const items = z.array(AnimeItemSchema).catch([]);
@@ -74,13 +90,14 @@ const DetailSchema = z.object({
     hero: AnimeItemSchema.extend({
       trailer: str,
       age_rating: str,
-      score: z.number().nullish(),
-      first_episode: z.looseObject({ id, season: z.number(), number: z.number() }).nullish(),
+      score: num,
+      // Filmes vêm com season null.
+      first_episode: z.looseObject({ id, season: z.number().catch(1), number: z.number().catch(1) }).nullish().catch(null),
     }),
-    seasons: z.array(z.looseObject({ number: z.number(), title: str })).catch([]),
+    seasons: z.array(z.looseObject({ number: z.number().catch(1), title: str })).catch([]),
     episodes: z.array(EpisodeSchema).catch([]),
-    recommendations: z.looseObject({ items }).nullish(),
-    relations: z.looseObject({ items }).nullish(),
+    recommendations: z.looseObject({ items }).nullish().catch(null),
+    relations: z.looseObject({ items }).nullish().catch(null),
     format: str,
   }),
 });
@@ -109,7 +126,7 @@ const EpisodeDataSchema = z.object({
     number: z.number().catch(1),
     anime: z.looseObject({ id, titles: TitlesSchema.catch({}), poster_src: str }),
     streams: z.array(StreamSchema).catch([]),
-    nextEpisode: z.looseObject({ id, season: z.number().catch(1), number: z.number(), title: str }).nullish(),
+    nextEpisode: z.looseObject({ id, season: z.number().catch(1), number: z.number().catch(1), title: str }).nullish().catch(null),
   }),
 });
 
