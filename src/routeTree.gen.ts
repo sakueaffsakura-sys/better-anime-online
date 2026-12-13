@@ -10,33 +10,154 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AnimesRouteImport } from './routes/animes'
+import { Route as BuscaRouteImport } from './routes/busca'
+import { Route as ContatoRouteImport } from './routes/contato'
+import { Route as FilmesRouteImport } from './routes/filmes'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as RegistrarRouteImport } from './routes/registrar'
+import { Route as TodosRouteImport } from './routes/todos'
+import { Route as AnimeIdRouteImport } from './routes/anime/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AnimesRoute = AnimesRouteImport.update({
+  id: '/animes',
+  path: '/animes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BuscaRoute = BuscaRouteImport.update({
+  id: '/busca',
+  path: '/busca',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContatoRoute = ContatoRouteImport.update({
+  id: '/contato',
+  path: '/contato',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FilmesRoute = FilmesRouteImport.update({
+  id: '/filmes',
+  path: '/filmes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerfilRoute = PerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegistrarRoute = RegistrarRouteImport.update({
+  id: '/registrar',
+  path: '/registrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TodosRoute = TodosRouteImport.update({
+  id: '/todos',
+  path: '/todos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnimeIdRoute = AnimeIdRouteImport.update({
+  id: '/anime/$id',
+  path: '/anime/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/animes': typeof AnimesRoute
+  '/busca': typeof BuscaRoute
+  '/contato': typeof ContatoRoute
+  '/filmes': typeof FilmesRoute
+  '/login': typeof LoginRoute
+  '/perfil': typeof PerfilRoute
+  '/registrar': typeof RegistrarRoute
+  '/todos': typeof TodosRoute
+  '/anime/$id': typeof AnimeIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/animes': typeof AnimesRoute
+  '/busca': typeof BuscaRoute
+  '/contato': typeof ContatoRoute
+  '/filmes': typeof FilmesRoute
+  '/login': typeof LoginRoute
+  '/perfil': typeof PerfilRoute
+  '/registrar': typeof RegistrarRoute
+  '/todos': typeof TodosRoute
+  '/anime/$id': typeof AnimeIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/animes': typeof AnimesRoute
+  '/busca': typeof BuscaRoute
+  '/contato': typeof ContatoRoute
+  '/filmes': typeof FilmesRoute
+  '/login': typeof LoginRoute
+  '/perfil': typeof PerfilRoute
+  '/registrar': typeof RegistrarRoute
+  '/todos': typeof TodosRoute
+  '/anime/$id': typeof AnimeIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/animes'
+    | '/busca'
+    | '/contato'
+    | '/filmes'
+    | '/login'
+    | '/perfil'
+    | '/registrar'
+    | '/todos'
+    | '/anime/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/animes'
+    | '/busca'
+    | '/contato'
+    | '/filmes'
+    | '/login'
+    | '/perfil'
+    | '/registrar'
+    | '/todos'
+    | '/anime/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/animes'
+    | '/busca'
+    | '/contato'
+    | '/filmes'
+    | '/login'
+    | '/perfil'
+    | '/registrar'
+    | '/todos'
+    | '/anime/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AnimesRoute: typeof AnimesRoute
+  BuscaRoute: typeof BuscaRoute
+  ContatoRoute: typeof ContatoRoute
+  FilmesRoute: typeof FilmesRoute
+  LoginRoute: typeof LoginRoute
+  PerfilRoute: typeof PerfilRoute
+  RegistrarRoute: typeof RegistrarRoute
+  TodosRoute: typeof TodosRoute
+  AnimeIdRoute: typeof AnimeIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +169,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/animes': {
+      id: '/animes'
+      path: '/animes'
+      fullPath: '/animes'
+      preLoaderRoute: typeof AnimesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/busca': {
+      id: '/busca'
+      path: '/busca'
+      fullPath: '/busca'
+      preLoaderRoute: typeof BuscaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contato': {
+      id: '/contato'
+      path: '/contato'
+      fullPath: '/contato'
+      preLoaderRoute: typeof ContatoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/filmes': {
+      id: '/filmes'
+      path: '/filmes'
+      fullPath: '/filmes'
+      preLoaderRoute: typeof FilmesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/perfil': {
+      id: '/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof PerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/registrar': {
+      id: '/registrar'
+      path: '/registrar'
+      fullPath: '/registrar'
+      preLoaderRoute: typeof RegistrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/todos': {
+      id: '/todos'
+      path: '/todos'
+      fullPath: '/todos'
+      preLoaderRoute: typeof TodosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/anime/$id': {
+      id: '/anime/$id'
+      path: '/anime/$id'
+      fullPath: '/anime/$id'
+      preLoaderRoute: typeof AnimeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AnimesRoute: AnimesRoute,
+  BuscaRoute: BuscaRoute,
+  ContatoRoute: ContatoRoute,
+  FilmesRoute: FilmesRoute,
+  LoginRoute: LoginRoute,
+  PerfilRoute: PerfilRoute,
+  RegistrarRoute: RegistrarRoute,
+  TodosRoute: TodosRoute,
+  AnimeIdRoute: AnimeIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
