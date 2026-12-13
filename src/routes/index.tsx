@@ -2,8 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { homeQuery } from "@/lib/api";
 import { HeroStrip } from "@/components/site/HeroStrip";
-import { ReleaseCalendar } from "@/components/site/ReleaseCalendar";
-import { EpisodeCard, NewAnimeCard, ScrollRow, SectionTitle } from "@/components/site/Rows";
+import { EpisodeCard, NewAnimeCard, SectionTitle } from "@/components/site/Rows";
 import { AppModal } from "@/components/site/AppModal";
 
 export const Route = createFileRoute("/")({
@@ -20,8 +19,6 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const SPECIAL = new Set(["new-episodes", "new-animes"]);
-
 function Home() {
   const { data, error } = useQuery(homeQuery());
   const latest = data?.carousels.find((c) => c.key === "new-episodes");
@@ -36,9 +33,8 @@ function Home() {
       {data ? <HeroStrip items={hero} /> : <div className="h-[300px] animate-pulse bg-card" />}
       <div className="mx-auto max-w-[1140px] px-4">
         {error && <p className="py-10 text-center text-muted-foreground">{error.message}</p>}
-        <ReleaseCalendar />
         {latest && (
-          <section className="mt-12">
+          <section className="mt-10">
             <SectionTitle title="Últimos Lançamentos" more="/lancamentos" />
             <div className="grid gap-x-[30px] gap-y-[13px] sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {latest.items.slice(0, 12).map((it, i) => <EpisodeCard key={`${it.id}-${i}`} item={it} />)}
@@ -53,9 +49,6 @@ function Home() {
             </div>
           </section>
         )}
-        {data?.carousels.filter((c) => !SPECIAL.has(c.key)).map((c) => (
-          <ScrollRow key={c.key} title={c.title} items={c.items} {...(c.sub ? { sub: c.sub } : {})} />
-        ))}
       </div>
     </>
   );
