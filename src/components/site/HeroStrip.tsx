@@ -1,54 +1,66 @@
 import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { Clock } from "lucide-react";
-import { titleOf, type AnimeItem } from "@/lib/api";
+import { animeQuery, titleOf, type AnimeItem } from "@/lib/api";
 
-// Destaques: faixa de capas lado a lado; a capa sob o mouse se abre com duração, gêneros, sinopse e "Assistir".
+const runtimeText = (min?: number | null) => {
+  if (!min) return "24 min";
+  return min >= 60 ? `${Math.floor(min / 60)} hr ${min % 60} min` : `${min} min`;
+};
+
+// Uma capa dos destaques. Gêneros e duração vêm da página do anime (fica em cache).
+function HeroCard({ item, index }: { item: AnimeItem; index: number }) {
+  const { data } = useQuery(animeQuery(item.id));
+  const hero = data?.hero;
+  const title = titleOf(item.titles);
+  const image = item.backdrop_src ?? hero?.backdrop_src ?? item.poster_src;
+  const genres = item.genres ?? hero?.genres ?? [];
+  const synopsis = item.synopsis ?? hero?.synopsis;
+  return (
+    <article className="group relative h-full w-44 shrink-0 overflow-hidden transition-all duration-500 md:w-auto md:flex-1 md:hover:flex-[3.2]">
+      {image && (
+        <img
+          src={image}
+          alt={title}
+          loading={index < 3 ? "eager" : "lazy"}
+          fetchPriority={index === 0 ? "high" : "auto"}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
+      <div className="absolute inset-0 bg-black/35 transition-colors duration-500 group-hover:bg-transparent group-hover:bg-linear-to-r group-hover:from-[#12131a]/95 group-hover:via-[#12131a]/70 group-hover:to-transparent" />
+      <div className="absolute inset-y-0 left-0 flex w-full max-w-[420px] flex-col justify-center gap-3 p-7 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
+        <p className="flex items-center gap-1.5 text-xs text-white">
+          <Clock className="h-3.5 w-3.5" /> {runtimeText(item.runtime ?? hero?.runtime)}
+        </p>
+        {genres.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {genres.slice(0, 4).map((g) => (
+              <span key={g} className="rounded-full border border-white/80 px-2.5 py-0.5 text-[11px] text-white">{g}</span>
+            ))}
+          </div>
+        )}
+        <h3 className="text-[22px] font-medium leading-tight text-white">{title}</h3>
+        {synopsis && <p className="line-clamp-3 text-[13px] text-white/90">{synopsis}</p>}
+        <Link
+          to="/anime/$id"
+          params={{ id: item.id }}
+          className="self-start rounded-full bg-primary px-6 py-2.5 text-xs font-bold uppercase tracking-wide text-primary-foreground hover:bg-primary/90"
+        >
+          Assistir
+        </Link>
+      </div>
+      <Link to="/anime/$id" params={{ id: item.id }} className="absolute inset-0 md:hidden" aria-label={title} />
+    </article>
+  );
+}
+
+// Destaques: 6 capas lado a lado, de ponta a ponta; a capa sob o mouse se abre.
 export function HeroStrip({ items }: { items: AnimeItem[] }) {
   return (
-    <section aria-label="Destaques" className="no-scrollbar flex h-[300px] overflow-x-auto md:h-[420px] md:overflow-hidden">
-      {items.slice(0, 6).map((it, i) => {
-        const title = titleOf(it.titles);
-        const image = it.backdrop_src ?? it.poster_src;
-        return (
-          <article
-            key={it.id}
-            className="group relative h-full w-44 shrink-0 overflow-hidden transition-all duration-500 md:w-auto md:flex-1 md:hover:flex-[3.2]"
-          >
-            {image && (
-              <img
-                src={image}
-                alt={title}
-                loading={i < 3 ? "eager" : "lazy"}
-                fetchPriority={i === 0 ? "high" : "auto"}
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-            )}
-            <div className="absolute inset-0 bg-black/45 transition-colors duration-500 group-hover:bg-linear-to-r group-hover:from-black/90 group-hover:via-black/60 group-hover:to-transparent" />
-            <div className="absolute inset-y-0 left-0 flex w-full max-w-md flex-col justify-center gap-3 p-6 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
-              <p className="flex items-center gap-1.5 text-xs">
-                <Clock className="h-3.5 w-3.5" /> {it.runtime ? `${it.runtime} min` : "24 min"}
-              </p>
-              {it.genres && it.genres.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {it.genres.slice(0, 4).map((g) => (
-                    <span key={g} className="rounded-full border border-gold/70 px-2 py-0.5 text-[11px] text-white">{g}</span>
-                  ))}
-                </div>
-              )}
-              <h3 className="text-2xl font-medium text-white">{title}</h3>
-              {it.synopsis && <p className="line-clamp-3 text-sm text-white/85">{it.synopsis}</p>}
-              <Link
-                to="/anime/$id"
-                params={{ id: it.id }}
-                className="self-start rounded-full bg-primary px-6 py-2 text-sm font-bold uppercase text-primary-foreground hover:bg-primary/90"
-              >
-                Assistir
-              </Link>
-            </div>
-            <Link to="/anime/$id" params={{ id: it.id }} className="absolute inset-0 md:hidden" aria-label={title} />
-          </article>
-        );
-      })}
+    <section aria-label="Destaques" className="no-scrollbar flex h-[300px] overflow-x-auto md:h-[300px] md:overflow-hidden">
+      {items.slice(0, 6).map((it, i) => (
+        <HeroCard key={it.id} item={it} index={i} />
+      ))}
     </section>
   );
 }

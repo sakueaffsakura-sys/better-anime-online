@@ -21,7 +21,7 @@ function Releases() {
   const { data, error } = useQuery(homeQuery());
   const items = data?.carousels.find((c) => c.key === "new-episodes")?.items ?? [];
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <div className="mx-auto max-w-[1140px] px-4 py-8">
       <SectionTitle title="Últimos Lançamentos" />
       {error && <p className="py-10 text-center text-muted-foreground">{error.message}</p>}
       <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">

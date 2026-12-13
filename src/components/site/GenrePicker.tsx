@@ -1,26 +1,58 @@
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
-export function GenrePicker({ genres, value, onChange }: { genres: string[]; value: string; onChange: (g: string) => void }) {
+type Option = { value: string; label: string };
+
+// Seletor no estilo do clássico: botão escuro com seta e lista com campo de busca no topo.
+export function Picker({
+  placeholder,
+  options,
+  value,
+  onChange,
+  searchable = true,
+}: {
+  placeholder: string;
+  options: Option[];
+  value: string;
+  onChange: (v: string) => void;
+  searchable?: boolean;
+}) {
   const [open, setOpen] = useState(false);
+  const current = options.find((o) => o.value === value);
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger className="flex h-10 items-center justify-between rounded-md border border-input bg-background px-3 text-left text-sm">
-        <span className="truncate">{value || "Gêneros"}</span>
-        <ChevronDown className="h-4 w-4 shrink-0 opacity-60" />
+      <PopoverTrigger className="flex h-[35px] w-full items-center justify-between rounded-[4px] bg-[#2b2c36] px-3 text-left text-[15px] text-white/85 outline-hidden">
+        <span className="truncate">{current && value ? current.label : placeholder}</span>
+        <ChevronDown className="h-4 w-4 shrink-0 fill-current" />
       </PopoverTrigger>
-      <PopoverContent className="w-64 p-0">
-        <Command>
-          <CommandInput placeholder="Buscar gênero..." />
-          <CommandList>
-            <CommandEmpty>Nenhum gênero.</CommandEmpty>
-            <CommandItem onSelect={() => { onChange(""); setOpen(false); }}>Todos os gêneros</CommandItem>
-            {genres.map((g) => (
-              <CommandItem key={g} value={g} onSelect={() => { onChange(g); setOpen(false); }}>
-                <Check className={`mr-2 h-4 w-4 ${g === value ? "opacity-100" : "opacity-0"}`} />
-                {g}
+      <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] min-w-40 border-0 bg-[#1b1c26] p-2">
+        <Command className="bg-transparent">
+          {searchable && <CommandInput placeholder="" className="h-9 rounded-[4px] bg-[#2b2c36]" />}
+          <CommandList className="mt-1 max-h-60">
+            <CommandEmpty>Nada encontrado.</CommandEmpty>
+            <CommandItem
+              value="todos"
+              onSelect={() => {
+                onChange("");
+                setOpen(false);
+              }}
+              className="text-[15px]"
+            >
+              Todos
+            </CommandItem>
+            {options.map((o) => (
+              <CommandItem
+                key={o.value}
+                value={o.label}
+                onSelect={() => {
+                  onChange(o.value);
+                  setOpen(false);
+                }}
+                className={`text-[15px] ${o.value === value ? "text-primary" : ""}`}
+              >
+                {o.label}
               </CommandItem>
             ))}
           </CommandList>

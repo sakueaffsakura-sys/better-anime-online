@@ -19,6 +19,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as NovaSenhaRouteImport } from './routes/nova-senha'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as RegistrarRouteImport } from './routes/registrar'
+import { Route as TermosRouteImport } from './routes/termos'
 import { Route as TodosRouteImport } from './routes/todos'
 import { Route as AnimeIdRouteImport } from './routes/anime/$id'
 import { Route as AssistirAnimeIdEpisodeIdRouteImport } from './routes/assistir/$animeId/$episodeId'
@@ -74,6 +75,11 @@ const RegistrarRoute = RegistrarRouteImport.update({
   path: '/registrar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TodosRoute = TodosRouteImport.update({
   id: '/todos',
   path: '/todos',
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/nova-senha': typeof NovaSenhaRoute
   '/perfil': typeof PerfilRoute
   '/registrar': typeof RegistrarRoute
+  '/termos': typeof TermosRoute
   '/todos': typeof TodosRoute
   '/anime/$id': typeof AnimeIdRoute
   '/assistir/$animeId/$episodeId': typeof AssistirAnimeIdEpisodeIdRoute
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/nova-senha': typeof NovaSenhaRoute
   '/perfil': typeof PerfilRoute
   '/registrar': typeof RegistrarRoute
+  '/termos': typeof TermosRoute
   '/todos': typeof TodosRoute
   '/anime/$id': typeof AnimeIdRoute
   '/assistir/$animeId/$episodeId': typeof AssistirAnimeIdEpisodeIdRoute
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   '/nova-senha': typeof NovaSenhaRoute
   '/perfil': typeof PerfilRoute
   '/registrar': typeof RegistrarRoute
+  '/termos': typeof TermosRoute
   '/todos': typeof TodosRoute
   '/anime/$id': typeof AnimeIdRoute
   '/assistir/$animeId/$episodeId': typeof AssistirAnimeIdEpisodeIdRoute
@@ -159,6 +168,7 @@ export interface FileRouteTypes {
     | '/nova-senha'
     | '/perfil'
     | '/registrar'
+    | '/termos'
     | '/todos'
     | '/anime/$id'
     | '/assistir/$animeId/$episodeId'
@@ -175,6 +185,7 @@ export interface FileRouteTypes {
     | '/nova-senha'
     | '/perfil'
     | '/registrar'
+    | '/termos'
     | '/todos'
     | '/anime/$id'
     | '/assistir/$animeId/$episodeId'
@@ -191,6 +202,7 @@ export interface FileRouteTypes {
     | '/nova-senha'
     | '/perfil'
     | '/registrar'
+    | '/termos'
     | '/todos'
     | '/anime/$id'
     | '/assistir/$animeId/$episodeId'
@@ -208,6 +220,7 @@ export interface RootRouteChildren {
   NovaSenhaRoute: typeof NovaSenhaRoute
   PerfilRoute: typeof PerfilRoute
   RegistrarRoute: typeof RegistrarRoute
+  TermosRoute: typeof TermosRoute
   TodosRoute: typeof TodosRoute
   AnimeIdRoute: typeof AnimeIdRoute
   AssistirAnimeIdEpisodeIdRoute: typeof AssistirAnimeIdEpisodeIdRoute
@@ -286,6 +299,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegistrarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/todos': {
       id: '/todos'
       path: '/todos'
@@ -328,6 +348,7 @@ const rootRouteChildren: RootRouteChildren = {
   NovaSenhaRoute: NovaSenhaRoute,
   PerfilRoute: PerfilRoute,
   RegistrarRoute: RegistrarRoute,
+  TermosRoute: TermosRoute,
   TodosRoute: TodosRoute,
   AnimeIdRoute: AnimeIdRoute,
   AssistirAnimeIdEpisodeIdRoute: AssistirAnimeIdEpisodeIdRoute,

@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Lock, Mail } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { supabase } from "@/lib/supabase";
+import { setRemember, supabase } from "@/lib/supabase";
 import { AuthLayout, authButton, authInput, translateAuthError } from "@/components/site/AuthLayout";
 
 export const Route = createFileRoute("/login")({
@@ -24,10 +24,12 @@ function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [keep, setKeep] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
+    setRemember(keep);
     const { error } = await supabase().auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
     if (error) {
@@ -64,7 +66,11 @@ function LoginPage() {
           <Lock className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />
           <input type="password" required autoComplete="current-password" placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} className={`${authInput} pl-9`} />
         </label>
-        <button type="button" onClick={() => void forgot()} className="text-center text-sm text-muted-foreground hover:text-foreground">
+        <label className="flex items-center gap-2 text-[15px]">
+          <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="h-3.5 w-3.5" />
+          Lembrar de mim
+        </label>
+        <button type="button" onClick={() => void forgot()} className="text-center text-sm text-white/80 hover:text-white">
           Esqueceu sua senha?
         </button>
         <button disabled={busy} className={authButton}>{busy ? "Entrando..." : "Login"}</button>

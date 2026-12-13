@@ -10,12 +10,13 @@ type Props = {
   episodes: Episode[];
   currentId?: string;
   compact?: boolean;
+  movie?: boolean;
 };
 
 export const episodeLabel = (e: Episode, movie = false) =>
   movie && e.number === 1 ? e.title || "Filme" : `Episódio ${e.number}${e.title ? ` — ${e.title}` : ""}`;
 
-export function EpisodeList({ animeId, episodes, currentId, compact = false }: Props) {
+export function EpisodeList({ animeId, episodes, currentId, compact = false, movie = false }: Props) {
   const { lib, loggedIn, update } = useLibrary();
   const navigate = useNavigate();
   const path = animePath(animeId);
@@ -61,18 +62,18 @@ export function EpisodeList({ animeId, episodes, currentId, compact = false }: P
           </select>
         )}
         {!compact && (
-          <button onClick={markAll} className="ml-auto inline-flex items-center gap-2 rounded-md bg-gold px-3 py-2 text-sm font-semibold text-gold-foreground">
+          <button onClick={markAll} className="ml-auto inline-flex items-center gap-2 rounded-[4px] bg-[#f5c518] px-3 py-1.5 text-[13px] text-black hover:brightness-105">
             <EyeOff className="h-4 w-4" /> Marcar todos como Visto
           </button>
         )}
       </div>
-      <div className="overflow-hidden rounded-md border border-border bg-card">
-        <div className="border-b border-border p-3">
+      <div className="overflow-hidden rounded-[4px] bg-[#1e1f29]">
+        <div className="border-b border-white/5 p-3">
           <input
             value={q}
             onChange={(ev) => setQ(ev.target.value)}
             placeholder="Pesquisar..."
-            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-hidden focus:border-primary"
+            className="h-[33px] w-full rounded-[4px] bg-[#2b2c36] px-3 text-[13px] text-white outline-hidden placeholder:text-white/50"
           />
         </div>
         <ul className={compact ? "max-h-[520px] overflow-y-auto" : ""}>
@@ -80,13 +81,13 @@ export function EpisodeList({ animeId, episodes, currentId, compact = false }: P
             const seen = isWatched(lib, path, e.season, e.number);
             const active = e.id === currentId;
             return (
-              <li key={e.id} className={`flex items-center gap-3 border-b border-border px-3 py-2.5 last:border-0 ${active ? "bg-primary/15" : ""}`}>
-                <span className={`min-w-0 flex-1 truncate text-sm ${seen ? "text-muted-foreground" : ""}`}>
-                  {episodeLabel(e)}
+              <li key={e.id} className={`flex items-center gap-2 border-b border-white/5 px-3 py-2.5 last:border-0 ${active ? "bg-primary/15" : ""}`}>
+                <span className={`min-w-0 flex-1 truncate text-[13px] font-medium ${seen ? "text-white/45" : "text-white/90"}`}>
+                  {movie ? `Filme - ${e.audio ?? (e.title || "Assistir")}` : episodeLabel(e)}
                 </span>
                 <button
                   onClick={() => toggle(e)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-semibold ${seen ? "bg-gold text-gold-foreground" : "border border-gold text-gold"}`}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-[3px] px-2.5 py-1 text-xs text-black ${seen ? "bg-[#f5c518]" : "bg-[#f5c518]/85 hover:bg-[#f5c518]"}`}
                   aria-pressed={seen}
                 >
                   {seen ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />} Visto
@@ -94,9 +95,9 @@ export function EpisodeList({ animeId, episodes, currentId, compact = false }: P
                 <Link
                   to="/assistir/$animeId/$episodeId"
                   params={{ animeId, episodeId: e.id }}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-[3px] bg-[#1d2d8f] px-2.5 py-1 text-xs text-white hover:bg-primary"
                 >
-                  <Play className="h-3.5 w-3.5" /> Assistir
+                  <Play className="h-3 w-3 fill-current" /> Assistir
                 </Link>
               </li>
             );

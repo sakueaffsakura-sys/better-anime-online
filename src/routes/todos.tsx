@@ -8,6 +8,7 @@ export const Route = createFileRoute("/todos")({
     genre: z.string().optional(),
     lang: z.string().optional(),
     q: z.string().optional(),
+    year: z.string().optional(),
   }),
   head: () => ({
     meta: [
@@ -29,5 +30,6 @@ function Page() {
   if (search.genre) s.genre = search.genre;
   if (search.lang) s.lang = search.lang;
   if (search.q) s.q = search.q;
+  if (search.year) s.year = search.year;
   return <Catalog key={JSON.stringify(s)} kind="todos" search={s} onSearch={(n) => void navigate({ search: n })} />;
 }

@@ -26,17 +26,21 @@ function Home() {
   const { data, error } = useQuery(homeQuery());
   const latest = data?.carousels.find((c) => c.key === "new-episodes");
   const added = data?.carousels.find((c) => c.key === "new-animes");
+  // A API manda 5 destaques; o layout clássico tem 6, então completamos com os mais curtidos.
+  const extra = data?.carousels.find((c) => c.key === "most-liked")?.items ?? [];
+  const heroIds = new Set(data?.hero.map((h) => h.id));
+  const hero = [...(data?.hero ?? []), ...extra.filter((e) => !heroIds.has(e.id))].slice(0, 6);
   return (
     <>
       <AppModal />
-      {data ? <HeroStrip items={data.hero} /> : <div className="h-[300px] animate-pulse bg-card md:h-[420px]" />}
-      <div className="mx-auto max-w-7xl px-4">
+      {data ? <HeroStrip items={hero} /> : <div className="h-[300px] animate-pulse bg-card" />}
+      <div className="mx-auto max-w-[1140px] px-4">
         {error && <p className="py-10 text-center text-muted-foreground">{error.message}</p>}
         <ReleaseCalendar />
         {latest && (
           <section className="my-10">
             <SectionTitle title="Últimos Lançamentos" more="/lancamentos" />
-            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <div className="grid gap-x-7 gap-y-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {latest.items.slice(0, 12).map((it, i) => <EpisodeCard key={`${it.id}-${i}`} item={it} />)}
             </div>
           </section>

@@ -34,8 +34,14 @@ const items = z.array(AnimeItemSchema).catch([]);
 
 const CarouselSchema = z.looseObject({ key: z.string(), title: z.string(), sub: str, items });
 
+// "hero" vem como { title, sub, items: [...] } (versões antigas mandavam a lista direto).
+const HeroSchema = z
+  .union([items, z.looseObject({ items })])
+  .catch([])
+  .transform((h) => (Array.isArray(h) ? h : h.items));
+
 const HomeSchema = z.object({
-  data: z.looseObject({ hero: items, carousels: z.array(CarouselSchema).catch([]) }),
+  data: z.looseObject({ hero: HeroSchema, carousels: z.array(CarouselSchema).catch([]) }),
 });
 
 const MetaSchema = z.looseObject({
@@ -147,16 +153,17 @@ export const releasesQuery = () =>
 
 export type Kind = "animes" | "filmes" | "todos";
 
-function fetchList(kind: "animes" | "filmes", page: number, genre?: string) {
-  return api(ListSchema, kind === "animes" ? "/animes" : "/animes/filmes", { page, genre });
+function fetchList(kind: "animes" | "filmes", page: number, genre?: string, audio?: string) {
+  return api(ListSchema, kind === "animes" ? "/animes" : "/animes/filmes", { page, genre, audio });
 }
 
-export const listQuery = (kind: Kind, page: number, genre?: string) =>
+// audio: "legendado" | "dublado" (filtro feito pela própria API).
+export const listQuery = (kind: Kind, page: number, genre?: string, audio?: string) =>
   queryOptions({
-    queryKey: ["list", kind, page, genre ?? ""],
+    queryKey: ["list", kind, page, genre ?? "", audio ?? ""],
     queryFn: async (): Promise<ListData> => {
-      if (kind !== "todos") return fetchList(kind, page, genre);
-      const [a, f] = await Promise.all([fetchList("animes", page, genre), fetchList("filmes", page, genre)]);
+      if (kind !== "todos") return fetchList(kind, page, genre, audio);
+      const [a, f] = await Promise.all([fetchList("animes", page, genre, audio), fetchList("filmes", page, genre, audio)]);
       const genres = Array.from(new Set([...(a.meta.genres ?? []), ...(f.meta.genres ?? [])]));
       return {
         data: [...a.data, ...f.data],

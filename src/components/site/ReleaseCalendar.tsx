@@ -23,10 +23,10 @@ export function ReleaseCalendar() {
       <button
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center justify-center gap-3 rounded-md bg-primary px-5 py-3 text-lg text-primary-foreground hover:bg-primary/90"
+        className="relative w-full rounded-[4px] bg-primary px-12 py-2.5 text-center text-[17px] text-primary-foreground hover:bg-primary/90"
       >
         Calendário de lançamentos
-        <ArrowDown className={`h-5 w-5 transition-transform ${open ? "rotate-180" : ""}`} />
+        <ArrowDown className={`absolute right-5 top-3 h-5 w-5 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <div className="mt-3 flex gap-4 rounded-md bg-card p-3">

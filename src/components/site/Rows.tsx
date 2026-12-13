@@ -1,42 +1,51 @@
 import { Link } from "@tanstack/react-router";
 import { Clock, Play, PlusCircle, Plus } from "lucide-react";
-import { titleOf, yearOf, type AnimeItem } from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
+import { animeQuery, titleOf, yearOf, type AnimeItem } from "@/lib/api";
 import { AudioBadges, Badge, isFinal } from "./Badges";
 import { PosterCard } from "./PosterCard";
 
-// Cartão horizontal de "Últimos Lançamentos": abre direto o episódio.
+// Cartão horizontal de "Últimos Lançamentos": imagem do episódio, etiquetas e abre direto o player.
 export function EpisodeCard({ item }: { item: AnimeItem }) {
+  const { data } = useQuery({ ...animeQuery(item.id), enabled: !!item.number });
+  const ep = data?.episodes.find((e) => e.season === (item.season ?? 1) && e.number === item.number);
   const title = titleOf(item.titles);
   const label = `${title}${item.number ? ` - Episódio ${item.number}` : ""}`;
+  const image = ep?.still_src ?? data?.hero.backdrop_src ?? item.poster_src;
+  const runtime = data?.hero.runtime;
   const inner = (
-    <>
-      <div className="relative aspect-video overflow-hidden rounded-md bg-card">
-        {item.poster_src && (
-          <img src={item.poster_src} alt={label} loading="lazy" className="h-full w-full object-cover object-[center_25%] transition-transform duration-300 group-hover:scale-105" />
-        )}
-        <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/30 to-black/10" />
-        <div className="absolute right-2 top-2 flex gap-1">
-          {isFinal(item.status) && <Badge tone="red">FINAL</Badge>}
-          <AudioBadges audio={item.audio} />
-          <Badge>FULL HD</Badge>
-        </div>
-        <p className="absolute left-2 top-2 flex items-center gap-1 text-[11px] text-white">
-          <Clock className="h-3 w-3" /> 24 min
-        </p>
-        <div className="absolute inset-x-0 bottom-0 p-3">
-          <h3 className="truncate text-sm font-medium text-white">{title}</h3>
-          {item.number !== undefined && item.number !== null && (
-            <h4 className="text-xs text-white/80">
-              {item.season && item.season > 1 ? `Temporada ${item.season} • ` : ""}Episódio {item.number}
-            </h4>
-          )}
-        </div>
-        <span className="absolute inset-0 m-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/90 opacity-0 transition-opacity group-hover:opacity-100">
-          <Play className="h-5 w-5 fill-current text-white" />
-        </span>
+    <div className="relative aspect-[1.38/1] overflow-hidden rounded-[4px] bg-card">
+      {image && (
+        <img src={image} alt={label} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+      )}
+      <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/15 to-black/35" />
+      <p className="absolute left-2.5 top-2.5 flex items-center gap-1 text-[11px] font-medium text-white">
+        <Clock className="h-3 w-3" /> {runtime ? `${runtime} min` : "24 min"}
+      </p>
+      <div className="absolute right-2.5 top-2.5 flex gap-1">
+        {isFinal(item.status) && <Badge tone="red">FINAL</Badge>}
+        <AudioBadges audio={item.audio} />
+        <Badge>FULL HD</Badge>
       </div>
-    </>
+      <div className="absolute inset-x-0 bottom-0 px-3 pb-2.5">
+        <h3 className="truncate text-[15px] font-medium text-white">{title}</h3>
+        {item.number ? (
+          <h4 className="text-[13px] text-white/85">
+            {item.season && item.season > 1 ? `Temporada ${item.season} • ` : ""}Episódio {item.number}
+          </h4>
+        ) : null}
+      </div>
+      <span className="absolute inset-0 m-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/90 opacity-0 transition-opacity group-hover:opacity-100">
+        <Play className="h-5 w-5 fill-current text-white" />
+      </span>
+    </div>
   );
+  if (ep)
+    return (
+      <Link to="/assistir/$animeId/$episodeId" params={{ animeId: item.id, episodeId: ep.id }} title={label} className="group block min-w-0">
+        {inner}
+      </Link>
+    );
   if (item.number)
     return (
       <Link to="/episodio/$animeId/$season/$number" params={{ animeId: item.id, season: String(item.season ?? 1), number: String(item.number) }} title={label} className="group block min-w-0">

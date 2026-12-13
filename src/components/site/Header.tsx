@@ -16,7 +16,7 @@ import { supabase } from "@/lib/supabase";
 import { Logo } from "./Logo";
 import { SearchBox } from "./SearchBox";
 
-const round = "flex h-10 w-10 items-center justify-center rounded-full bg-card text-foreground transition-colors hover:bg-primary";
+const navLink = "text-[15px] text-white/60 transition-colors hover:text-white";
 
 export function Header() {
   const { session } = useAuth();
@@ -35,25 +35,24 @@ export function Header() {
     }
   };
 
-
-  const navLink = "text-sm font-medium text-muted-foreground hover:text-foreground";
+  const close = () => setMobileOpen(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border diagonal-texture">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4">
+    <header className="relative z-40 diagonal-texture">
+      <div className="mx-auto flex h-[148px] max-w-[1140px] items-center gap-10 px-4 max-md:h-20 max-md:gap-4">
         <button className="md:hidden" aria-label="Abrir menu" onClick={() => setMobileOpen((v) => !v)}>
           {mobileOpen ? <X /> : <Menu />}
         </button>
         <Logo />
-        <nav className="hidden items-center gap-6 md:flex">
-          <Link to="/" className={navLink} activeProps={{ className: "text-foreground" }} activeOptions={{ exact: true }}>
-            Início
+        <nav className="hidden items-center gap-4 md:flex" aria-label="Navegação do site">
+          <Link to="/" className={navLink} activeProps={{ className: "!text-white" }} activeOptions={{ exact: true }}>
+            Home
           </Link>
           <DropdownMenu>
             <DropdownMenuTrigger className={`${navLink} flex items-center gap-1 outline-hidden`}>
-              Lista <ChevronDown className="h-4 w-4" />
+              Lista <ChevronDown className="h-3.5 w-3.5" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent>
+            <DropdownMenuContent className="min-w-40 bg-[#1b1c26]">
               <DropdownMenuItem asChild><Link to="/animes">Animes</Link></DropdownMenuItem>
               <DropdownMenuItem asChild><Link to="/filmes">Filmes</Link></DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -63,21 +62,26 @@ export function Header() {
           <a href={PLAY_STORE} target="_blank" rel="noreferrer" className={navLink}>Aplicativo</a>
           <Link to="/contato" className={navLink}>Contato</Link>
         </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <div className="hidden w-56 lg:block">
-            <SearchBox />
-          </div>
-          <button className={`${round} lg:hidden`} aria-label="Pesquisar" onClick={() => setSearchOpen((v) => !v)}>
-            <Search className="h-4 w-4" />
+        <div className="ml-auto flex items-center gap-4">
+          <button
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#191a22] text-white hover:bg-primary"
+            aria-label="Pesquisar"
+            aria-expanded={searchOpen}
+            onClick={() => setSearchOpen((v) => !v)}
+          >
+            <Search className="h-[18px] w-[18px]" />
           </button>
-          <button className={round} aria-label="Anime aleatório" onClick={() => void random()}>
-            <Dices className="h-4 w-4" />
+          <button className="text-white hover:text-primary" aria-label="Anime aleatório" title="Anime Aleatório" onClick={() => void random()}>
+            <Dices className="h-6 w-6" />
           </button>
           <DropdownMenu>
-            <DropdownMenuTrigger className={round} aria-label="Conta">
-              <User className="h-4 w-4" />
+            <DropdownMenuTrigger
+              className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white text-white outline-hidden hover:bg-white/10"
+              aria-label="Conta"
+            >
+              <User className="h-4 w-4 fill-current" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="min-w-40 bg-[#1b1c26]">
               {session ? (
                 <>
                   <DropdownMenuItem asChild><Link to="/perfil">Perfil</Link></DropdownMenuItem>
@@ -94,19 +98,20 @@ export function Header() {
         </div>
       </div>
       {searchOpen && (
-        <div className="mx-auto max-w-7xl px-4 pb-3 lg:hidden">
-          <SearchBox autoFocus onDone={() => setSearchOpen(false)} />
+        <div className="mx-auto -mt-8 max-w-[1140px] px-4 pb-4 max-md:mt-0">
+          <div className="ml-auto max-w-md">
+            <SearchBox autoFocus onDone={() => setSearchOpen(false)} />
+          </div>
         </div>
       )}
-
       {mobileOpen && (
-        <nav className="flex flex-col gap-3 border-t border-border px-4 py-4 md:hidden">
-          <Link to="/" className={navLink} onClick={() => setMobileOpen(false)}>Início</Link>
-          <Link to="/animes" className={navLink} onClick={() => setMobileOpen(false)}>Animes</Link>
-          <Link to="/filmes" className={navLink} onClick={() => setMobileOpen(false)}>Filmes</Link>
-          <Link to="/todos" className={navLink} onClick={() => setMobileOpen(false)}>Todos</Link>
-          <a href={PLAY_STORE} target="_blank" rel="noreferrer" className={navLink} onClick={() => setMobileOpen(false)}>Aplicativo</a>
-          <Link to="/contato" className={navLink} onClick={() => setMobileOpen(false)}>Contato</Link>
+        <nav className="flex flex-col gap-3 border-t border-border px-4 py-4 md:hidden" aria-label="Menu">
+          <Link to="/" className={navLink} onClick={close}>Home</Link>
+          <Link to="/animes" className={navLink} onClick={close}>Animes</Link>
+          <Link to="/filmes" className={navLink} onClick={close}>Filmes</Link>
+          <Link to="/todos" className={navLink} onClick={close}>Todos</Link>
+          <a href={PLAY_STORE} target="_blank" rel="noreferrer" className={navLink} onClick={close}>Aplicativo</a>
+          <Link to="/contato" className={navLink} onClick={close}>Contato</Link>
         </nav>
       )}
     </header>
