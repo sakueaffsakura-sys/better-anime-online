@@ -70,7 +70,7 @@ export function EpisodeList({ animeId, episodes, currentId, movie = false, markA
               <button
                 key={s}
                 onClick={() => setSeason(s)}
-                className={`shrink-0 px-5 py-2.5 text-base ${s === season ? "bg-[var(--ba)] text-white" : "text-[#c3c3c3] hover:bg-[#2d2c33]"}`}
+                className={`shrink-0 px-5 py-2.5 text-base ${s === season ? "bg-[var(--ba-bar)] text-white" : "text-[#c3c3c3] hover:bg-[#2d2c33]"}`}
               >
                 Temporada {s}
               </button>

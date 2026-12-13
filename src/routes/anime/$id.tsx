@@ -90,7 +90,7 @@ function AnimePage() {
           {h.synopsis && <p className="mb-2.5 mt-[35px] max-w-[75%] text-[14.4px] font-light leading-[21.6px] text-[#e1e1e1] max-md:max-w-full">{h.synopsis}</p>}
           <div className="mb-2.5 flex max-w-[600px] flex-wrap">
             {h.genres?.map((g) => (
-              <span key={g} className="mb-2.5 mr-2.5 inline-block cursor-default rounded-[5px] border border-white/20 px-2.5 py-[5px] text-xs transition-all duration-300 hover:border-[var(--ba)] hover:bg-[var(--ba)] hover:shadow-[0_0_30px_0_var(--ba)]">{g}</span>
+              <span key={g} className="mb-2.5 mr-2.5 inline-block cursor-default rounded-[5px] border border-white/20 px-2.5 py-[5px] text-xs transition-all duration-300 hover:border-[var(--ba-bar)] hover:bg-[var(--ba-bar)] hover:shadow-[0_0_30px_0_var(--ba-bar)]">{g}</span>
             ))}
           </div>
           <dl className="text-[14.4px] font-light leading-[21.6px]">

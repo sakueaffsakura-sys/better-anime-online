@@ -45,7 +45,7 @@ export function SectionTitle({ title, more }: { title: string; more?: "/lancamen
         <PlusCircle className="mr-2.5 h-4 w-4 fill-[var(--ba)] text-[#131219] [text-shadow:none]" /> {title}
       </h2>
       {more && (
-        <Link to={more} className="inline-flex items-center gap-2 rounded-[4px] bg-[var(--ba)] px-3 py-1.5 text-base text-white hover:bg-[var(--ba-hover)]">
+        <Link to={more} className="inline-flex items-center gap-2 rounded-[4px] bg-[var(--ba-btn)] px-3 py-1.5 text-base text-white hover:bg-[var(--ba-btn-hover)]">
           <Plus className="h-4 w-4" strokeWidth={3} /> Ver mais
         </Link>
       )}

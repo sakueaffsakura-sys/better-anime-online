@@ -162,23 +162,27 @@ body {
 
 /* Cor de destaque do Better Anime: azul no tema padrão, vermelho no tema de Natal (painel > Aparência). */
 .ba-theme {
-  --ba: #0b36cd;
+  /* Valores do Better Anime original (2022). */
+  --ba: #0d2fa7; /* botão Assistir dos destaques, ícone das seções */
+  --ba-glow: rgba(15, 7, 148, 0.8);
+  --ba-bar: #0b36cd; /* barras (calendário, lista de episódios), paginação, gêneros no hover */
   --ba-hover: #2a4cf0;
-  --ba-dark: #032086;
-  --ba-btn: #193186;
+  --ba-dark: #032086; /* página atual */
+  --ba-btn: #193186; /* Ver mais, Filtrar, Assistir na lista */
   --ba-btn-hover: #0228ae;
   --ba-page-glow: rgba(15, 7, 148, 0.8);
-  --ba-glow: rgba(22, 56, 212, 0.8);
-  --ba-grad: linear-gradient(0deg, rgba(51, 85, 212, 0.5), #0b37ff);
+  --ba-grad: #0b36cd;
 }
 .ba-theme[data-theme="natal"] {
+  /* Tema de Natal do original (dezembro de 2021). */
   --ba: #b31b1b;
+  --ba-glow: rgba(148, 7, 66, 0.8);
+  --ba-bar: #c82626;
   --ba-hover: #d12a2a;
   --ba-dark: #7a0f0f;
-  --ba-btn: #8b1515;
-  --ba-btn-hover: #b31b1b;
+  --ba-btn: #b31b1b;
+  --ba-btn-hover: #d12a2a;
   --ba-page-glow: rgba(148, 7, 66, 0.8);
-  --ba-glow: rgba(148, 7, 66, 0.8);
   --ba-grad: linear-gradient(0deg, rgba(212, 51, 51, 0.5), #ff0000);
 }
 body { background-color: #131219; }

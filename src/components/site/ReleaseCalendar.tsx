@@ -26,7 +26,7 @@ export function ReleaseCalendar() {
       <button
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="relative w-full bg-[#0f3ad6] px-12 py-[11px] text-center text-[15px] text-white hover:brightness-110"
+        className="relative w-full bg-[var(--ba-bar)] px-12 py-[11px] text-center text-[15px] text-white hover:brightness-110"
       >
         Calendário de lançamentos
         <Arrow className="absolute right-4 top-3 h-[18px] w-[18px]" strokeWidth={2.5} />
@@ -40,7 +40,7 @@ export function ReleaseCalendar() {
                 role="tab"
                 aria-selected={day === i}
                 onClick={() => setDay(i)}
-                className={`h-[42px] border-b border-white/5 px-3 text-left text-[15px] ${day === i ? "bg-[#0f3ad6] text-white" : "bg-[#1c1d24] text-white/85 hover:bg-[#2a2b34]"}`}
+                className={`h-[42px] border-b border-white/5 px-3 text-left text-[15px] ${day === i ? "bg-[var(--ba-bar)] text-white" : "bg-[#1c1d24] text-white/85 hover:bg-[#2a2b34]"}`}
               >
                 {d}
               </button>
@@ -64,7 +64,7 @@ export function ReleaseCalendar() {
                   <Link
                     to="/anime/$id"
                     params={{ id: a.id }}
-                    className="ml-3 inline-flex shrink-0 items-center gap-1.5 rounded-[3px] bg-[#0f3ad6] px-3 py-2 text-[15px] text-white hover:brightness-110"
+                    className="ml-3 inline-flex shrink-0 items-center gap-1.5 rounded-[3px] bg-[var(--ba-bar)] px-3 py-2 text-[15px] text-white hover:brightness-110"
                   >
                     <Play className="h-3.5 w-3.5 fill-current" /> Assistir
                   </Link>

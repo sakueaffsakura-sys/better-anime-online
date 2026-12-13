@@ -178,7 +178,7 @@ function WatchPage() {
         <button
           onClick={() => setListOpen((v) => !v)}
           aria-expanded={listOpen}
-          className={`flex w-full items-center justify-between rounded-t-[4px] bg-[var(--ba)] px-5 py-3 text-base text-white ${listOpen ? "" : "rounded-b-[4px]"}`}
+          className={`flex w-full items-center justify-between rounded-t-[4px] bg-[var(--ba-bar)] px-5 py-3 text-base text-white ${listOpen ? "" : "rounded-b-[4px]"}`}
         >
           Lista de Episódios
           {listOpen ? <ArrowUp className="h-[18px] w-[18px]" strokeWidth={3} /> : <ArrowDown className="h-[18px] w-[18px]" strokeWidth={3} />}

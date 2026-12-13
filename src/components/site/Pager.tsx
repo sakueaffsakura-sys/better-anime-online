@@ -18,24 +18,24 @@ export function Pager({ page, last, onPage }: { page: number; last: number; onPa
   if (last <= 1) return null;
   return (
     <nav className="mb-12 mt-4 flex flex-wrap justify-center gap-y-2" aria-label="Paginação">
-      <button className={`${pill} mr-1.5 bg-[var(--ba)] disabled:opacity-100`} disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Página anterior">
+      <button className={`${pill} mr-1.5 bg-[var(--ba-bar)] disabled:opacity-100`} disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Página anterior">
         ‹
       </button>
       {pagesFor(page, last).map((p, i) =>
         p === "…" ? (
-          <span key={`gap-${i}`} className={`${pill} mr-1.5 bg-[var(--ba)]`}>...</span>
+          <span key={`gap-${i}`} className={`${pill} mr-1.5 bg-[var(--ba-bar)]`}>...</span>
         ) : (
           <button
             key={p}
             onClick={() => onPage(p)}
             aria-current={p === page ? "page" : undefined}
-            className={`${pill} mr-1.5 ${p === page ? "bg-[var(--ba-dark)]" : "bg-[var(--ba)] hover:bg-[var(--ba-hover)]"}`}
+            className={`${pill} mr-1.5 ${p === page ? "bg-[var(--ba-dark)]" : "bg-[var(--ba-bar)] hover:bg-[var(--ba-hover)]"}`}
           >
             {p}
           </button>
         ),
       )}
-      <button className={`${pill} bg-[var(--ba)]`} disabled={page >= last} onClick={() => onPage(page + 1)} aria-label="Próxima página">
+      <button className={`${pill} bg-[var(--ba-bar)]`} disabled={page >= last} onClick={() => onPage(page + 1)} aria-label="Próxima página">
         ›
       </button>
     </nav>

@@ -45,7 +45,7 @@ function HeroCard({ item, index }: { item: AnimeItem; index: number }) {
           <Link
             to="/anime/$id"
             params={{ id: item.id }}
-            className="inline-block rounded-[25px] bg-[var(--ba)] px-[19px] py-2 text-[12.8px] font-semibold uppercase tracking-[1px] text-white shadow-[0_0_30px_0_var(--ba-glow)] transition-shadow duration-[600ms] hover:shadow-[0_0_38px_0_var(--ba)]"
+            className="inline-block rounded-[25px] bg-[var(--ba)] px-[19px] py-2 text-[12.8px] font-semibold uppercase tracking-[1px] text-white shadow-[0_0_30px_0_var(--ba-glow)] transition-shadow duration-[600ms] hover:shadow-[0_0_38px_0_var(--ba-glow)]"
           >
             Assistir
           </Link>
