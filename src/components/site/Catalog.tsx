@@ -54,7 +54,7 @@ export function Catalog({
   const genres = (list.data?.meta.genres ?? []).map((g) => ({ value: g, label: g }));
 
   return (
-    <div className="mx-auto max-w-[1140px] px-4 pb-10">
+    <div className="mx-auto max-w-[1140px] px-4 xl:px-0 pb-10">
       <h1 className="mb-12 mt-1 text-center text-[32px] font-medium leading-[38.4px]">
         Assistir {kind === "filmes" ? "Filmes" : "Animes"} Online
       </h1>

@@ -31,7 +31,7 @@ function Home() {
     <>
       <AppModal />
       {data ? <HeroStrip items={hero} /> : <div className="h-[300px] animate-pulse bg-white/5" />}
-      <div className="mx-auto max-w-[1140px] px-4">
+      <div className="mx-auto max-w-[1140px] px-4 xl:px-0">
         {error && <p className="py-10 text-center text-muted-foreground">{error.message}</p>}
         {latest && (
           <section className="mt-12">

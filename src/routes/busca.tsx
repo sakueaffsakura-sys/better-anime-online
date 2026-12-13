@@ -23,7 +23,7 @@ function Busca() {
   const { q } = Route.useSearch();
   const { data, isLoading } = useQuery(searchQuery(q, 1));
   return (
-    <div className="mx-auto max-w-[1140px] px-4 py-8">
+    <div className="mx-auto max-w-[1140px] px-4 xl:px-0 py-8">
       <h1 className="mb-6 text-2xl font-bold">Resultados para “{q}”</h1>
       {isLoading ? <GridSkeleton /> : <PosterGrid items={data?.data ?? []} />}
     </div>

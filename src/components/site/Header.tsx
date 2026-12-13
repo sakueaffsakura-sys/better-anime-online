@@ -46,7 +46,7 @@ export function Header() {
           {mobileOpen ? <X /> : <Menu />}
         </button>
         <Logo />
-        <nav className="ml-5 hidden items-center md:flex" aria-label="Navegação do site">
+        <nav className="ml-9 hidden items-center md:flex" aria-label="Navegação do site">
           <Link to="/" className={navLink} activeProps={{ className: "!text-white" }} activeOptions={{ exact: true }}>
             Home
           </Link>

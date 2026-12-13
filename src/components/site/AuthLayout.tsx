@@ -6,7 +6,7 @@ type Side = { title: string; text: string; to: "/login" | "/registrar"; action: 
 // Layout clássico: painel azul à esquerda e formulário à direita.
 export function AuthLayout({ title, side, children }: { title: string; side: Side; children: ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-146px-88px)] max-w-[1140px] items-center px-4 pb-10">
+    <div className="mx-auto flex min-h-[calc(100vh-146px-88px)] max-w-[1140px] items-center px-4 xl:px-0 pb-10">
       <div className="flex w-full overflow-hidden rounded-[7px] max-md:flex-col">
         <div className="flex flex-col items-center justify-center bg-[#0d2fa7] px-6 py-10 text-center text-white md:w-[30%]">
           <h2 className="pb-1.5 text-2xl font-extralight max-lg:text-base">{side.title}</h2>

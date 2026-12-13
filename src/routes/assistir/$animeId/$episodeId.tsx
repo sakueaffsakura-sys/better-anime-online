@@ -107,7 +107,7 @@ function WatchPage() {
   const runtime = durationText(anime.data?.hero.runtime);
 
   return (
-    <div className="mx-auto max-w-[1140px] px-4 pb-10 pt-12">
+    <div className="mx-auto max-w-[1140px] px-4 xl:px-0 pb-10 pt-12">
       <p className="pr-[3px] text-[14.4px] font-light text-[#e1e1e1]">
         {movie ? "Filme" : "Anime"}{runtime ? <> - Duração: <span className="text-white">{runtime}</span></> : null}
       </p>

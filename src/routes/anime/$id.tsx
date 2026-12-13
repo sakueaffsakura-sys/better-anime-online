@@ -66,7 +66,7 @@ function AnimePage() {
   const runtime = durationText(h.runtime);
 
   return (
-    <div className="mx-auto max-w-[1140px] px-4 pb-10 pt-12">
+    <div className="mx-auto max-w-[1140px] px-4 xl:px-0 pb-10 pt-12">
       <div className="flex gap-5 max-md:flex-col-reverse">
         <div className="min-w-0 flex-1">
           <p className="pr-[3px] text-[14.4px] font-light text-[#e1e1e1]">
