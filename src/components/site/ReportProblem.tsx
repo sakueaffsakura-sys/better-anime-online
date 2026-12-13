@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/lib/auth";
@@ -15,24 +15,40 @@ const REASONS = [
   ["outro", "Outro problema"],
 ] as const;
 
-type Props = { episodeKey: string; animePath: string; animeTitle: string; episodeLabel: string };
+type Props = {
+  episodeKey: string;
+  animePath: string;
+  animeTitle: string;
+  episodeLabel: string;
+  /** Pedido de abrir vindo de fora (bandeira do player): muda a cada pedido. */
+  request?: { n: number; reason?: string };
+};
 
-export function ReportProblem({ episodeKey, animePath, animeTitle, episodeLabel }: Props) {
+export function ReportProblem({ episodeKey, animePath, animeTitle, episodeLabel, request }: Props) {
   const { session } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<string>(REASONS[0][0]);
+  const handled = useRef(0);
   const [details, setDetails] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const start = () => {
+  const start = useCallback(() => {
     if (!session) {
       toast.info("Entre na sua conta para reportar um problema.");
       void navigate({ to: "/login" });
       return;
     }
     setOpen(true);
-  };
+  }, [session, navigate]);
+
+  // A bandeira do player e o "Reportar" do erro abrem esta mesma janela.
+  useEffect(() => {
+    if (!request || request.n === handled.current) return;
+    handled.current = request.n;
+    if (request.reason) setReason(request.reason);
+    start();
+  }, [request, start]);
 
   const send = async () => {
     setBusy(true);

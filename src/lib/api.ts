@@ -85,11 +85,20 @@ const DetailSchema = z.object({
   }),
 });
 
+// Capítulos do vídeo (a abertura pode vir como "Abertura", "Opening", "OP" ou "Intro").
+const when = z.union([z.number(), z.string()]).nullish();
+const ChapterSchema = z.looseObject({
+  title: str, name: str, type: str, label: str, kind: str,
+  start: when, start_time: when, startTime: when, from: when, begin: when, time: when,
+  end: when, end_time: when, endTime: when, to: when, finish: when, stop: when,
+});
+
 const StreamSchema = z.looseObject({
   audio: z.string().catch(""),
   url: z.string(),
   qualities: z.array(z.string()).nullish(),
   is_offline: z.boolean().nullish(),
+  chapters: z.array(ChapterSchema.catch({})).nullish().catch(null),
 });
 
 const EpisodeDataSchema = z.object({
@@ -115,6 +124,44 @@ export type ListData = z.infer<typeof ListSchema>;
 export type Episode = z.infer<typeof EpisodeSchema>;
 export type AnimeDetail = z.infer<typeof DetailSchema>["data"];
 export type Stream = z.infer<typeof StreamSchema>;
+type Chapter = z.infer<typeof ChapterSchema>;
+
+export type Intro = { start: number; end: number };
+
+const INTRO_NAME = /(abertura|opening|\bop\b|intro)/i;
+
+// Segundos a partir de número (s ou ms) ou texto "mm:ss" — igual ao app.
+function seconds(values: (number | string | null | undefined)[]): number | null {
+  for (const v of values) {
+    if (v === null || v === undefined || v === "") continue;
+    let n: number | null = null;
+    if (typeof v === "number") n = v;
+    else if (v.includes(":")) n = v.split(":").reduce((acc, part) => acc * 60 + Number(part), 0);
+    else n = Number(v);
+    if (Number.isFinite(n) && n >= 0) return n > 20000 ? n / 1000 : n;
+  }
+  return null;
+}
+
+/** Abertura do stream pelos capítulos da API (mesmas regras do app); null se não houver. */
+export function introOf(chapters: Chapter[] | null | undefined): Intro | null {
+  if (!chapters?.length) return null;
+  const list = chapters
+    .slice(0, 50)
+    .map((c) => ({
+      name: c.title || c.name || c.type || c.label || c.kind || "",
+      start: seconds([c.start, c.start_time, c.startTime, c.from, c.begin, c.time]),
+      end: seconds([c.end, c.end_time, c.endTime, c.to, c.finish, c.stop]),
+    }))
+    .filter((c): c is { name: string; start: number; end: number | null } => c.start !== null)
+    .toSorted((a, b) => a.start - b.start);
+  const i = list.findIndex((c) => INTRO_NAME.test(c.name));
+  const ch = list[i];
+  if (!ch) return null;
+  const end = ch.end ?? list[i + 1]?.start;
+  if (end === undefined || end <= ch.start || end - ch.start > 240 || end - ch.start < 5) return null;
+  return { start: ch.start, end };
+}
 export type EpisodeData = z.infer<typeof EpisodeDataSchema>["data"];
 
 export class NotFoundError extends Error {

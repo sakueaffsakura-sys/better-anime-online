@@ -1,0 +1,79 @@
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { toast } from "sonner";
+import { z } from "zod";
+import type { Intro } from "./api";
+import { useAuth } from "./auth";
+import { supabase } from "./supabase";
+
+const IntroRow = z.object({ start_sec: z.number(), end_sec: z.number() }).nullable();
+
+/** Abertura marcada no painel para o anime (tabela anime_intros), usada quando a API não informa. */
+export const manualIntroQuery = (animePath: string) =>
+  queryOptions({
+    queryKey: ["intro", animePath],
+    queryFn: async (): Promise<Intro | null> => {
+      const { data, error } = await supabase()
+        .from("anime_intros")
+        .select("start_sec,end_sec")
+        .eq("anime_path", animePath)
+        .limit(1)
+        .maybeSingle();
+      if (error) return null;
+      const row = IntroRow.safeParse(data);
+      return row.success && row.data && row.data.end_sec > row.data.start_sec ? { start: row.data.start_sec, end: row.data.end_sec } : null;
+    },
+    staleTime: 30 * 60 * 1000,
+  });
+
+const RatingRow = z.object({ rating: z.number() }).nullable();
+
+/** Não gostei (-1) / Gostei (1) / Amei (2), na mesma tabela do app. Tocar de novo tira a nota. */
+export function useEpisodeRating(episodeKey: string, animePath: string, animeTitle: string) {
+  const { session } = useAuth();
+  const userId = session?.user.id;
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const key = ["rating", episodeKey, userId ?? ""];
+
+  const rating = useQuery({
+    queryKey: key,
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await supabase()
+        .from("episode_ratings")
+        .select("rating")
+        .eq("episode_key", episodeKey)
+        .eq("user_id", userId ?? "")
+        .maybeSingle();
+      if (error) throw error;
+      const row = RatingRow.safeParse(data);
+      return row.success && row.data ? row.data.rating : null;
+    },
+  });
+
+  const rate = async (value: number) => {
+    if (!userId) {
+      toast.info("Entre na sua conta para avaliar o episódio.");
+      void navigate({ to: "/login" });
+      return;
+    }
+    const old = rating.data ?? null;
+    const next = old === value ? null : value;
+    qc.setQueryData(key, next);
+    const sb = supabase();
+    const { error } =
+      next === null
+        ? await sb.from("episode_ratings").delete().eq("episode_key", episodeKey).eq("user_id", userId)
+        : await sb.from("episode_ratings").upsert(
+            { user_id: userId, episode_key: episodeKey, anime_path: animePath.slice(0, 120), anime_title: animeTitle.slice(0, 160), rating: next },
+            { onConflict: "user_id,episode_key" },
+          );
+    if (error) {
+      qc.setQueryData(key, old);
+      toast.error("Não foi possível salvar a avaliação.");
+    }
+  };
+
+  return { rating: userId ? (rating.data ?? null) : null, rate };
+}

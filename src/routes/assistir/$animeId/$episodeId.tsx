@@ -2,9 +2,10 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { animeQuery, episodeQuery, titleOf, yearOf } from "@/lib/api";
-import { animePath, recordHistory, setWatched, useLibrary } from "@/lib/library";
-import { VideoPlayer } from "@/components/site/VideoPlayer";
+import { animeQuery, episodeQuery, introOf, titleOf, yearOf } from "@/lib/api";
+import { manualIntroQuery, useEpisodeRating } from "@/lib/episodeExtras";
+import { animePath, isWatched, recordHistory, setWatched, useLibrary } from "@/lib/library";
+import { RatingRow, VideoPlayer, type PlayerEpisode } from "@/components/site/VideoPlayer";
 import { EpisodeList, episodeLabel } from "@/components/site/EpisodeList";
 import { Comments } from "@/components/site/Comments";
 import { ReportProblem } from "@/components/site/ReportProblem";
@@ -51,6 +52,9 @@ function WatchPage() {
   const { lib, loggedIn, update } = useLibrary();
   const [lang, setLang] = useState("");
   const [listOpen, setListOpen] = useState(true);
+  // Posição levada para o outro idioma (painel "Idioma e legendas" do player).
+  const [carry, setCarry] = useState<number | null>(null);
+  const [reportRequest, setReportRequest] = useState<{ n: number; reason?: string }>({ n: 0 });
 
   useEffect(() => setLang(readLang()), []);
 
@@ -73,7 +77,16 @@ function WatchPage() {
   const poster = anime.data?.hero.poster_src ?? episode.data?.anime.poster_src ?? "";
 
   const resume = lib.history.find((h) => h.ref.path === path && h.episodeId === episodeId);
-  const startAt = resume ? resume.position / 1000 : 0;
+  const startAt = carry ?? (resume ? resume.position / 1000 : 0);
+  const episodeKey = `${path}:${season}:${number}`;
+  const { rating, rate } = useEpisodeRating(episodeKey, path, title);
+  const manualIntro = useQuery(manualIntroQuery(path));
+  const intro = introOf(stream?.chapters) ?? manualIntro.data ?? null;
+  const playerEpisodes = useMemo<PlayerEpisode[]>(
+    () => ordered.map((e) => ({ id: e.id, season: e.season, number: e.number, title: e.title ?? "", watched: isWatched(lib, path, e.season, e.number) })),
+    [ordered, lib, path],
+  );
+  const openReport = (reason?: string) => setReportRequest((r) => (reason ? { n: r.n + 1, reason } : { n: r.n + 1 }));
 
   const onProgress = useCallback(
     (position: number, duration: number) => {
@@ -98,9 +111,16 @@ function WatchPage() {
     [loggedIn, title, update, path, poster, season, number, episodeId, current?.title, episode.data?.title, stream],
   );
 
-  const onEnded = useCallback(() => {
-    if (next) void navigate({ to: "/assistir/$animeId/$episodeId", params: { animeId, episodeId: next.id } });
-  }, [next, navigate, animeId]);
+  const goTo = useCallback(
+    (id: string) => {
+      setCarry(null);
+      void navigate({ to: "/assistir/$animeId/$episodeId", params: { animeId, episodeId: id } });
+    },
+    [navigate, animeId],
+  );
+  const onNext = useCallback(() => {
+    if (next) goTo(next.id);
+  }, [next, goTo]);
 
   const movie = anime.data?.format === "movie";
   const label = current ? episodeLabel(current, movie) : `Episódio ${String(number).padStart(2, "0")}`;
@@ -144,10 +164,41 @@ function WatchPage() {
       ) : !episode.data ? (
         <div className="aspect-video animate-pulse bg-black/40" />
       ) : stream ? (
-        <VideoPlayer key={stream.url} src={stream.url} startAt={startAt} onProgress={onProgress} onEnded={onEnded} />
+        <VideoPlayer
+          key={stream.url}
+          src={stream.url}
+          startAt={startAt}
+          title={movie ? label : `T${season}:E${number} "${current?.title || label}"`}
+          subtitle={title}
+          season={season}
+          number={number}
+          qualities={stream.qualities ?? []}
+          episodes={playerEpisodes}
+          currentId={episodeId}
+          languages={streams.map((s) => labelOf(s.audio))}
+          language={labelOf(stream.audio)}
+          intro={intro}
+          rating={rating}
+          hasNext={!!next}
+          onBack={() => void navigate({ to: "/anime/$id", params: { id: animeId } })}
+          onNext={onNext}
+          onPickEpisode={goTo}
+          onLanguage={(name, pos) => {
+            setCarry(pos);
+            setLang(name);
+            saveLang(name);
+          }}
+          onRate={(v) => void rate(v)}
+          onReport={openReport}
+          onProgress={onProgress}
+        />
       ) : (
         <p className="flex aspect-video items-center justify-center bg-black/40 text-white/60">Este episódio ainda não está disponível.</p>
       )}
+
+      <div className="mt-3 md:hidden">
+        <RatingRow rating={rating} onRate={(v) => void rate(v)} onReport={() => openReport()} />
+      </div>
 
       <div className="mt-[9px] flex flex-wrap">
         {streams.map((s) => {
@@ -157,6 +208,7 @@ function WatchPage() {
             <button
               key={s.url}
               onClick={() => {
+                setCarry(null);
                 setLang(name);
                 saveLang(name);
               }}
@@ -171,7 +223,7 @@ function WatchPage() {
         {stream?.qualities?.length ? (
           <span className="rounded-[28px] border border-white/40 px-5 py-0.5 text-[14.4px] font-light leading-[28px]">Até {stream.qualities.at(-1)?.replace(/-x264$/, "")}</span>
         ) : <span />}
-        <ReportProblem episodeKey={`${path}:${season}:${number}`} animePath={path} animeTitle={title} episodeLabel={label} />
+        <ReportProblem episodeKey={episodeKey} animePath={path} animeTitle={title} episodeLabel={label} request={reportRequest} />
       </div>
 
       <section className="mt-[30px]">
@@ -188,7 +240,7 @@ function WatchPage() {
         )}
       </section>
 
-      <Comments episodeKey={`${path}:${season}:${number}`} />
+      <Comments episodeKey={episodeKey} />
     </div>
   );
 }
