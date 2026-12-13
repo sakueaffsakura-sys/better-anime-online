@@ -9,14 +9,20 @@ type Props = {
   animeId: string;
   episodes: Episode[];
   currentId?: string;
-  compact?: boolean;
   movie?: boolean;
+  /** Mostra o botão amarelo "Marcar todos como Visto" acima da lista (página do anime). */
+  markAll?: boolean;
 };
 
-export const episodeLabel = (e: Episode, movie = false) =>
-  movie && e.number === 1 ? e.title || "Filme" : `Episódio ${e.number}${e.title ? ` — ${e.title}` : ""}`;
+const pad = (n: number) => String(n).padStart(2, "0");
 
-export function EpisodeList({ animeId, episodes, currentId, compact = false, movie = false }: Props) {
+export const episodeLabel = (e: Episode, movie = false) => {
+  if (movie) return e.audio ? `Filme - ${e.audio}` : e.title || "Filme";
+  return `Episódio ${pad(e.number)}`;
+};
+
+// Lista de episódios como o clássico: painel com "Pesquisar...", linhas "Episódio 01" e botões Visto/Assistir.
+export function EpisodeList({ animeId, episodes, currentId, movie = false, markAll = false }: Props) {
   const { lib, loggedIn, update } = useLibrary();
   const navigate = useNavigate();
   const path = animePath(animeId);
@@ -25,9 +31,11 @@ export function EpisodeList({ animeId, episodes, currentId, compact = false, mov
   const [season, setSeason] = useState(currentSeason ?? seasons[0] ?? 1);
   const [q, setQ] = useState("");
 
+  const needle = q.trim().toLowerCase();
   const shown = episodes
     .filter((e) => e.season === season)
-    .filter((e) => !q.trim() || `${e.number} ${e.title ?? ""}`.toLowerCase().includes(q.trim().toLowerCase()));
+    .toSorted((a, b) => a.number - b.number)
+    .filter((e) => !needle || `${episodeLabel(e, movie)} ${e.number} ${e.title ?? ""}`.toLowerCase().includes(needle));
 
   const needLogin = () => {
     toast.info("Entre na sua conta para marcar episódios.");
@@ -40,7 +48,7 @@ export function EpisodeList({ animeId, episodes, currentId, compact = false, mov
     update((l) => setWatched(l, path, e.season, [e.number], on));
   };
 
-  const markAll = () => {
+  const markAllSeen = () => {
     if (!loggedIn) return needLogin();
     update((l) => setWatched(l, path, season, shown.map((e) => e.number), true));
     toast.success("Episódios marcados como vistos.");
@@ -48,61 +56,66 @@ export function EpisodeList({ animeId, episodes, currentId, compact = false, mov
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        {seasons.length > 1 && (
-          <select
-            value={season}
-            onChange={(ev) => setSeason(Number(ev.target.value))}
-            aria-label="Temporada"
-            className="h-10 rounded-md border border-input bg-card px-3 text-sm"
-          >
-            {seasons.map((s) => (
-              <option key={s} value={s}>Temporada {s}</option>
-            ))}
-          </select>
-        )}
-        {!compact && (
-          <button onClick={markAll} className="ml-auto inline-flex items-center gap-2 rounded-[4px] bg-[#f5c518] px-3 py-1.5 text-[13px] text-black hover:brightness-105">
-            <EyeOff className="h-4 w-4" /> Marcar todos como Visto
+      {markAll && (
+        <div className="mb-4 flex justify-end">
+          <button onClick={markAllSeen} className="inline-flex items-center gap-2 rounded-[4px] bg-[#ffc107] px-3 py-[7px] text-[16px] text-[#212529] hover:brightness-105">
+            <EyeOff className="h-[18px] w-[18px]" /> Marcar todos como Visto
           </button>
+        </div>
+      )}
+      <div className="overflow-hidden border border-[#2f3039] bg-[#22232b]">
+        {seasons.length > 1 && (
+          <div className="no-scrollbar flex overflow-x-auto border-b border-[#2f3039]">
+            {seasons.map((s) => (
+              <button
+                key={s}
+                onClick={() => setSeason(s)}
+                className={`shrink-0 px-5 py-2.5 text-[15px] ${s === season ? "bg-[#0f3ad6] text-white" : "text-white/70 hover:bg-white/5"}`}
+              >
+                Temporada {s}
+              </button>
+            ))}
+          </div>
         )}
-      </div>
-      <div className="overflow-hidden rounded-[4px] bg-[#1e1f29]">
-        <div className="border-b border-white/5 p-3">
+        <div className="border-b border-[#2f3039] px-5 py-3">
           <input
             value={q}
             onChange={(ev) => setQ(ev.target.value)}
             placeholder="Pesquisar..."
-            className="h-[33px] w-full rounded-[4px] bg-[#2b2c36] px-3 text-[13px] text-white outline-hidden placeholder:text-white/50"
+            aria-label="Pesquisar episódio"
+            className="h-[38px] w-full rounded-[3px] bg-[#3a3b45] px-3 text-[15px] text-white outline-hidden placeholder:text-white/45"
           />
         </div>
-        <ul className={compact ? "max-h-[520px] overflow-y-auto" : ""}>
+        <ul className="max-h-[510px] overflow-y-auto">
           {shown.map((e) => {
             const seen = isWatched(lib, path, e.season, e.number);
             const active = e.id === currentId;
             return (
-              <li key={e.id} className={`flex items-center gap-2 border-b border-white/5 px-3 py-2.5 last:border-0 ${active ? "bg-primary/15" : ""}`}>
-                <span className={`min-w-0 flex-1 truncate text-[13px] font-medium ${seen ? "text-white/45" : "text-white/90"}`}>
-                  {movie ? `Filme - ${e.audio ?? (e.title || "Assistir")}` : episodeLabel(e)}
+              <li
+                key={e.id}
+                className={`flex min-h-[57px] items-center gap-2 border-b border-[#2f3039] px-5 py-2 last:border-0 ${active ? "bg-[#0f3ad6]/20" : ""}`}
+              >
+                <span className={`min-w-0 flex-1 truncate text-[16px] font-medium ${seen ? "text-white/40" : "text-white/75"}`} title={e.title ?? undefined}>
+                  {episodeLabel(e, movie)}
                 </span>
                 <button
                   onClick={() => toggle(e)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-[3px] px-2.5 py-1 text-xs text-black ${seen ? "bg-[#f5c518]" : "bg-[#f5c518]/85 hover:bg-[#f5c518]"}`}
                   aria-pressed={seen}
+                  className="inline-flex h-[31px] shrink-0 items-center gap-2 rounded-[3px] bg-[#ffc107] px-2.5 text-[14px] text-[#212529] hover:brightness-105"
                 >
-                  {seen ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />} Visto
+                  {seen ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />} Visto
                 </button>
                 <Link
                   to="/assistir/$animeId/$episodeId"
                   params={{ animeId, episodeId: e.id }}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-[3px] bg-[#1d2d8f] px-2.5 py-1 text-xs text-white hover:bg-primary"
+                  className="inline-flex h-[31px] shrink-0 items-center gap-2 rounded-[3px] bg-[#1c2a8c] px-2.5 text-[14px] text-white hover:bg-[#0f3ad6]"
                 >
-                  <Play className="h-3 w-3 fill-current" /> Assistir
+                  <Play className="h-3.5 w-3.5 fill-current" /> Assistir
                 </Link>
               </li>
             );
           })}
-          {shown.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted-foreground">Nenhum episódio.</li>}
+          {shown.length === 0 && <li className="px-5 py-6 text-center text-sm text-white/50">Nenhum episódio.</li>}
         </ul>
       </div>
     </div>

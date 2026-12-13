@@ -1,12 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { animeQuery, episodeQuery, titleOf } from "@/lib/api";
+import { animeQuery, episodeQuery, titleOf, yearOf } from "@/lib/api";
 import { animePath, recordHistory, setWatched, useLibrary } from "@/lib/library";
 import { VideoPlayer } from "@/components/site/VideoPlayer";
 import { EpisodeList, episodeLabel } from "@/components/site/EpisodeList";
 import { Comments } from "@/components/site/Comments";
+import { ReportProblem } from "@/components/site/ReportProblem";
+import { durationText, ShareButtons } from "@/components/site/ShareButtons";
 
 export const Route = createFileRoute("/assistir/$animeId/$episodeId")({
   head: () => ({
@@ -48,6 +50,7 @@ function WatchPage() {
   const episode = useQuery(episodeQuery(episodeId));
   const { lib, loggedIn, update } = useLibrary();
   const [lang, setLang] = useState("");
+  const [listOpen, setListOpen] = useState(true);
 
   useEffect(() => setLang(readLang()), []);
 
@@ -99,63 +102,93 @@ function WatchPage() {
     if (next) void navigate({ to: "/assistir/$animeId/$episodeId", params: { animeId, episodeId: next.id } });
   }, [next, navigate, animeId]);
 
+  const movie = anime.data?.format === "movie";
+  const label = current ? episodeLabel(current, movie) : `Episódio ${String(number).padStart(2, "0")}`;
+  const runtime = durationText(anime.data?.hero.runtime);
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6">
-      <div className="mb-3 text-sm text-muted-foreground">
-        <Link to="/anime/$id" params={{ id: animeId }} className="hover:text-foreground">{title || "Anime"}</Link>
-        {current && <span> / {season > 1 ? `Temporada ${season} • ` : ""}{episodeLabel(current, anime.data?.format === "movie")}</span>}
+    <div className="mx-auto max-w-[1140px] px-4 pb-10 pt-4">
+      <p className="text-[14px] text-white/80">
+        {movie ? "Filme" : "Anime"}{runtime ? <> - Duração: <span className="text-white">{runtime}</span></> : null}
+      </p>
+      <div className="mt-8 flex flex-wrap items-baseline gap-x-3">
+        <h1 className="text-[34px] font-medium leading-tight">
+          <Link to="/anime/$id" params={{ id: animeId }} className="hover:text-primary">{title || "…"}</Link>
+        </h1>
+        <span className="text-[16px] text-white/85">- {label}</span>
       </div>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="min-w-0">
-          {episode.error ? (
-            <p className="flex aspect-video items-center justify-center rounded-md bg-card text-muted-foreground">{episode.error.message}</p>
-          ) : !episode.data ? (
-            <div className="aspect-video animate-pulse rounded-md bg-card" />
-          ) : stream ? (
-            <VideoPlayer key={stream.url} src={stream.url} startAt={startAt} onProgress={onProgress} onEnded={onEnded} />
-          ) : (
-            <p className="flex aspect-video items-center justify-center rounded-md bg-card text-muted-foreground">
-              Este episódio ainda não está disponível.
-            </p>
-          )}
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            {streams.map((s) => {
-              const label = labelOf(s.audio);
-              const active = s === stream;
-              return (
-                <button
-                  key={s.url}
-                  onClick={() => {
-                    setLang(label);
-                    saveLang(label);
-                  }}
-                  className={`rounded-md px-4 py-2 text-sm font-semibold ${active ? "bg-primary text-primary-foreground" : "bg-card hover:bg-accent"}`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-            <div className="ml-auto flex gap-2">
-              {prev && (
-                <Link to="/assistir/$animeId/$episodeId" params={{ animeId, episodeId: prev.id }} className="inline-flex items-center gap-1 rounded-md bg-card px-3 py-2 text-sm hover:bg-accent">
-                  <ChevronLeft className="h-4 w-4" /> Anterior
-                </Link>
-              )}
-              {next && (
-                <Link to="/assistir/$animeId/$episodeId" params={{ animeId, episodeId: next.id }} className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">
-                  Próximo <ChevronRight className="h-4 w-4" />
-                </Link>
-              )}
-            </div>
-          </div>
-          <h1 className="mt-6 text-2xl font-bold">{title}</h1>
-          {current && <p className="text-muted-foreground">{episodeLabel(current, anime.data?.format === "movie")}</p>}
-          <Comments episodeKey={`${path}:${season}:${number}`} />
-        </div>
-        <aside>
-          {anime.data && <EpisodeList key={animeId} animeId={animeId} episodes={anime.data.episodes} currentId={episodeId} compact />}
-        </aside>
+      <p className="text-[14px] text-white/70">
+        Ano - <span className="text-white">{yearOf(anime.data?.hero.published_at)}</span>&nbsp;&nbsp; Qualidade - <span className="text-white">HD</span>
+      </p>
+      <div className="mt-4 flex items-center gap-3">
+        <ShareButtons title={`${title} - ${label}`} />
       </div>
+
+      <div className="mb-4 mt-2 flex items-center justify-between">
+        {prev ? (
+          <Link to="/assistir/$animeId/$episodeId" params={{ animeId, episodeId: prev.id }} className="group flex items-center gap-2 text-[18px] text-white/80 hover:text-white">
+            <span className="flex h-[44px] w-[44px] items-center justify-center rounded-full border-2 border-white"><ArrowLeft className="h-5 w-5" strokeWidth={3} /></span>
+            Anterior
+          </Link>
+        ) : <span />}
+        {next && (
+          <Link to="/assistir/$animeId/$episodeId" params={{ animeId, episodeId: next.id }} className="group flex items-center gap-2 text-[18px] text-white/80 hover:text-white">
+            Próximo
+            <span className="flex h-[44px] w-[44px] items-center justify-center rounded-full border-2 border-white"><ArrowRight className="h-5 w-5" strokeWidth={3} /></span>
+          </Link>
+        )}
+      </div>
+
+      {episode.error ? (
+        <p className="flex aspect-video items-center justify-center bg-black/40 text-white/60">{episode.error.message}</p>
+      ) : !episode.data ? (
+        <div className="aspect-video animate-pulse bg-black/40" />
+      ) : stream ? (
+        <VideoPlayer key={stream.url} src={stream.url} startAt={startAt} onProgress={onProgress} onEnded={onEnded} />
+      ) : (
+        <p className="flex aspect-video items-center justify-center bg-black/40 text-white/60">Este episódio ainda não está disponível.</p>
+      )}
+
+      <div className="mt-5 flex flex-wrap gap-2.5">
+        {streams.map((s) => {
+          const name = labelOf(s.audio);
+          const active = s === stream;
+          return (
+            <button
+              key={s.url}
+              onClick={() => {
+                setLang(name);
+                saveLang(name);
+              }}
+              className={`h-[38px] rounded-[4px] border px-3 text-[16px] ${active ? "border-[#0d6efd] bg-[#0d6efd] text-white" : "border-white/30 text-white/50 hover:text-white"}`}
+            >
+              {name}
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        {stream?.qualities?.length ? (
+          <span className="rounded-full border border-white/60 px-5 py-1.5 text-[14px]">Até {stream.qualities.at(-1)}</span>
+        ) : <span />}
+        <ReportProblem episodeKey={`${path}:${season}:${number}`} animePath={path} animeTitle={title} episodeLabel={label} />
+      </div>
+
+      <section className="mt-16">
+        <button
+          onClick={() => setListOpen((v) => !v)}
+          aria-expanded={listOpen}
+          className="flex w-full items-center justify-between bg-[#0f3ad6] px-5 py-3 text-[16px] text-white"
+        >
+          Lista de Episódios
+          {listOpen ? <ArrowUp className="h-[18px] w-[18px]" strokeWidth={3} /> : <ArrowDown className="h-[18px] w-[18px]" strokeWidth={3} />}
+        </button>
+        {listOpen && anime.data && (
+          <EpisodeList key={animeId} animeId={animeId} episodes={anime.data.episodes} currentId={episodeId} movie={movie} />
+        )}
+      </section>
+
+      <Comments episodeKey={`${path}:${season}:${number}`} />
     </div>
   );
 }

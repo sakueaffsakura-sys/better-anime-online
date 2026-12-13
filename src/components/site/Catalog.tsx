@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Search } from "lucide-react";
 import { useState } from "react";
 import { listQuery, searchQuery, yearOf, type Kind } from "@/lib/api";
 import { GridSkeleton, PosterGrid } from "./PosterCard";
@@ -54,22 +55,27 @@ export function Catalog({
 
   return (
     <div className="mx-auto max-w-[1140px] px-4 pb-10">
-      <h1 className="pb-8 pt-2 text-center text-[34px] font-normal">
+      <h1 className="pb-12 pt-2 text-center text-[32px] font-normal">
         Assistir {kind === "filmes" ? "Filmes" : "Animes"} Online
       </h1>
-      <input
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        onKeyDown={(e) => e.key === "Enter" && filter()}
-        placeholder="Pesquise por titulo..."
-        aria-label="Pesquise por título"
-        className="h-[37px] w-full rounded-[4px] bg-[#2b2c36] px-3 text-[15px] text-white outline-hidden placeholder:text-white/50 focus:ring-1 focus:ring-primary"
-      />
+      <div className="relative">
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && filter()}
+          placeholder="Pesquise por titulo..."
+          aria-label="Pesquise por título"
+          className="h-[37px] w-full rounded-[4px] bg-[#2b2c36] pl-3 pr-10 text-[15px] text-white outline-hidden placeholder:text-white/50 focus:ring-1 focus:ring-primary"
+        />
+        <button onClick={filter} aria-label="Pesquisar" className="absolute right-3 top-2.5 text-white">
+          <Search className="h-[18px] w-[18px]" strokeWidth={3} />
+        </button>
+      </div>
       <div className="mb-5 mt-3 grid grid-cols-2 gap-2 sm:flex sm:gap-[9px]">
         <div className="sm:w-[153px]"><Picker placeholder="Gêneros" options={genres} value={genre} onChange={setGenre} /></div>
         <div className="sm:w-[153px]"><Picker placeholder="Ano" options={YEARS} value={year} onChange={setYear} /></div>
         <div className="sm:w-[153px]"><Picker placeholder="Idioma" options={LANGS} value={lang} onChange={setLang} /></div>
-        <button onClick={filter} className="h-[35px] rounded-[4px] bg-primary text-[15px] text-primary-foreground hover:bg-primary/90 sm:w-[152px]">
+        <button onClick={filter} className="h-[35px] rounded-[4px] bg-[#1c2a8c] text-[15px] text-white hover:bg-[#0f3ad6] sm:w-[152px]">
           Filtrar
         </button>
       </div>
