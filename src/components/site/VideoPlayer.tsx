@@ -19,7 +19,7 @@ import {
   StepForward,
   Sun,
 } from "lucide-react";
-import { PLAY_STORE, type Intro } from "@/lib/api";
+import { PLAY_STORE, type Intro, type VideoSource } from "@/lib/api";
 import {
   Action,
   BLUE,
@@ -39,7 +39,8 @@ import {
 export type PlayerEpisode = { id: string; season: number; number: number; title: string; watched: boolean };
 
 type Props = {
-  src: string;
+  /** Fontes em ordem de preferência (uma qualidade cada); se uma falhar, o player tenta a próxima. */
+  sources: VideoSource[];
   startAt?: number;
   /** T1:E1 "Episódio 01" */
   title: string;
@@ -47,7 +48,6 @@ type Props = {
   subtitle: string;
   season: number;
   number: number;
-  qualities: string[];
   episodes: PlayerEpisode[];
   currentId: string;
   languages: string[];
@@ -78,7 +78,7 @@ function fmtShort(sec: number) {
 
 /** Player no layout do app Better Anime: controles por cima do vídeo, barra azul, ações embaixo e painéis. */
 export function VideoPlayer(props: Props) {
-  const { src, startAt = 0, intro, hasNext, onNext } = props;
+  const { sources, startAt = 0, intro, hasNext, onNext } = props;
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const progressCb = useRef(props.onProgress);
@@ -87,6 +87,14 @@ export function VideoPlayer(props: Props) {
   const lastTap = useRef(0);
 
   const [attempt, setAttempt] = useState(0);
+  // Fonte (qualidade) tocando agora; trocada pelo menu de qualidade ou sozinha quando uma falha.
+  const [index, setIndex] = useState(0);
+  const [picked, setPicked] = useState(false);
+  const startRef = useRef(startAt);
+  const lastTime = useRef(0);
+  const pending = useRef<number | null>(null);
+  const src = sources[index]?.url ?? "";
+  const canFallBack = !picked && index < sources.length - 1;
   const [loading, setLoading] = useState(true);
   const [buffering, setBuffering] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -130,15 +138,25 @@ export function VideoPlayer(props: Props) {
     setUnsupported(false);
     let hls: HlsType | null = null;
     let cancelled = false;
-    const resumeAt = attempt > 0 ? el.currentTime || startAt : startAt;
+    // Retomar: posição da troca de qualidade, do erro anterior ou a salva no histórico.
+    const resumeAt = pending.current ?? (attempt > 0 ? lastTime.current : startRef.current);
+    pending.current = null;
     const seek = () => {
-      if (resumeAt > 5 && el.duration && resumeAt < el.duration - 10) el.currentTime = resumeAt;
+      if (resumeAt > 1 && el.duration && resumeAt < el.duration - 10) el.currentTime = resumeAt;
       el.defaultPlaybackRate = session.speed;
       el.playbackRate = session.speed;
     };
     el.addEventListener("loadedmetadata", seek, { once: true });
     const fail = () => {
-      setError("O navegador não conseguiu abrir este vídeo.");
+      if (cancelled) return;
+      // Fonte com problema: tenta a próxima qualidade sem mostrar erro.
+      if (canFallBack) {
+        cancelled = true;
+        pending.current = lastTime.current || resumeAt;
+        setIndex((i) => i + 1);
+        return;
+      }
+      setError("Nenhuma qualidade deste vídeo abriu no seu navegador.");
       setLoading(false);
     };
     el.addEventListener("error", fail);
@@ -176,7 +194,7 @@ export function VideoPlayer(props: Props) {
       el.removeAttribute("src");
       el.load();
     };
-  }, [src, startAt, attempt]);
+  }, [src, attempt, canFallBack]);
 
   // Estado do vídeo e progresso salvo a cada 15 s (e ao pausar/terminar).
   useEffect(() => {
@@ -190,7 +208,7 @@ export function VideoPlayer(props: Props) {
       if (el.duration > 0) progressCb.current?.(Math.round(el.currentTime * 1000), Math.round(el.duration * 1000));
     };
     const on: [string, () => void][] = [
-      ["timeupdate", () => { setPosition(el.currentTime); report(false); }],
+      ["timeupdate", () => { setPosition(el.currentTime); if (el.currentTime > 0) lastTime.current = el.currentTime; report(false); }],
       ["durationchange", () => setDuration(Number.isFinite(el.duration) ? el.duration : 0)],
       ["play", () => { setPlaying(true); setEnded(false); }],
       ["pause", () => { setPlaying(false); setControls(true); report(true); }],
@@ -421,17 +439,32 @@ export function VideoPlayer(props: Props) {
               <Flag size={24} color={white} />
             </IconBtn>
             <div className="relative">
-              <IconBtn label="Qualidade do vídeo" disabled={!hasMedia} onClick={() => { setQualityOpen((o) => !o); bump(); }}>
-                <Settings size={23} color={hasMedia ? white : INACTIVE} />
+              <IconBtn label="Qualidade do vídeo" disabled={!hasMedia || sources.length < 2} onClick={() => { setQualityOpen((o) => !o); bump(); }}>
+                <Settings size={23} color={hasMedia && sources.length > 1 ? white : INACTIVE} />
               </IconBtn>
               {qualityOpen && (
-                <div className="absolute right-0 top-11 z-10 min-w-48 rounded-md bg-[#1E1E26] py-1 text-sm text-white shadow-lg">
+                <div className="absolute right-0 top-11 z-10 min-w-56 rounded-md bg-[#1E1E26] py-1 text-sm text-white shadow-lg">
                   <p className="px-4 py-2 font-bold text-[#B9BBC6]">Qualidade</p>
-                  <button type="button" onClick={() => setQualityOpen(false)} className="flex w-full items-center justify-between px-4 py-2.5 hover:bg-white/10">
-                    {props.qualities.length ? `Auto (até ${props.qualities.at(-1)?.replace(/-x264$/, "")})` : "Auto"}
-                    <Check size={18} />
-                  </button>
-                  <p className="px-4 pb-2 text-xs text-[#9A9CA8]">No navegador a qualidade se ajusta à sua internet.</p>
+                  {sources.map((q, i) =>
+                    q.label === "Automático" && sources.length > 1 ? null : (
+                      <button
+                        key={q.url}
+                        type="button"
+                        onClick={() => {
+                          setQualityOpen(false);
+                          bump();
+                          if (i === index) return;
+                          pending.current = video.current?.currentTime ?? lastTime.current;
+                          setPicked(true);
+                          setIndex(i);
+                        }}
+                        className="flex w-full items-center justify-between gap-4 px-4 py-2.5 text-left hover:bg-white/10"
+                      >
+                        {q.label}
+                        {i === index && <Check size={18} />}
+                      </button>
+                    ),
+                  )}
                 </div>
               )}
             </div>
@@ -576,7 +609,18 @@ export function VideoPlayer(props: Props) {
               <span className="max-w-64 text-[10px] text-[#B8B8C0]">{error}</span>
               <span className="text-[10px] text-[#B8B8C0]">T{props.season} • EP {props.number} • {props.language}</span>
               <span className="flex gap-4">
-                <button type="button" onClick={() => setAttempt((a) => a + 1)} className="text-xs text-[#9AAAF0]">Tentar novamente</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    pending.current = lastTime.current || null;
+                    setPicked(false);
+                    setIndex(0);
+                    setAttempt((a) => a + 1);
+                  }}
+                  className="text-xs text-[#9AAAF0]"
+                >
+                  Tentar novamente
+                </button>
                 <button type="button" onClick={() => report("nao_carrega")} className="text-xs text-[#FF9AA6]">Reportar</button>
               </span>
               {unsupported && (

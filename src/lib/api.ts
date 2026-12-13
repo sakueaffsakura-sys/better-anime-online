@@ -261,6 +261,59 @@ export const episodeQuery = (episodeId: string) =>
     staleTime: 60 * 1000,
   });
 
+// Qualidades de um vídeo (lidas da playlist HLS pela função do Supabase; o servidor de vídeo não libera CORS).
+const VariantsSchema = z.object({
+  data: z.object({
+    variants: z
+      .array(z.looseObject({ url: z.string(), height: z.number().catch(0), codecs: z.string().catch(""), bandwidth: z.number().catch(0) }))
+      .catch([]),
+  }),
+});
+export type Variant = z.infer<typeof VariantsSchema>["data"]["variants"][number];
+
+export const variantsQuery = (src: string) =>
+  queryOptions({
+    queryKey: ["variants", src],
+    queryFn: () => api(VariantsSchema, "/variants", { src }).then((r) => r.data.variants),
+    staleTime: 60 * 1000,
+    retry: 1,
+    enabled: src.startsWith("https://"),
+  });
+
+export type VideoSource = { url: string; label: string; height: number };
+
+// 720p primeiro, depois 1080p, depois o resto.
+const rank = (h: number) => (h === 720 ? 0 : h === 1080 ? 1 : 2 + Math.abs(720 - h) / 10000);
+
+function playable(codecs: string) {
+  if (typeof document === "undefined") return false;
+  const video = codecs.split(",").find((c) => !c.startsWith("mp4a")) ?? "";
+  if (!video) return true;
+  return document.createElement("video").canPlayType(`video/mp4; codecs="${video}"`) !== "";
+}
+
+/**
+ * Ordem das fontes do player: H.264 primeiro (funciona em qualquer aparelho), depois AV1 (se o navegador
+ * tocar AV1) e por último a playlist original. O player nativo do Chrome falha quando a playlist original
+ * mistura AV1 e H.264, então cada fonte aqui é uma qualidade só; se uma falhar, o player passa para a próxima.
+ */
+export function buildSources(master: string, variants: Variant[]): VideoSource[] {
+  const ok = variants.filter((v) => v.url.startsWith("https://") && playable(v.codecs));
+  const avc = ok.filter((v) => v.codecs.startsWith("avc1")).toSorted((a, b) => b.height - a.height);
+  const others = ok.filter((v) => !v.codecs.startsWith("avc1"));
+  const rest = others.toSorted((a, b) => rank(a.height) - rank(b.height));
+  const heights = new Set(avc.map((v) => v.height));
+  const list: VideoSource[] = [
+    ...avc.map((v) => ({ url: v.url, label: v.height ? `${v.height}p` : "Padrão", height: v.height })),
+    ...rest.map((v) => ({
+      url: v.url,
+      label: v.height ? `${v.height}p${heights.has(v.height) ? " (economiza dados)" : ""}` : "Alternativa",
+      height: v.height,
+    })),
+  ];
+  return [...list, { url: master, label: "Automático", height: 0 }];
+}
+
 export function audioMatches(audio: string | null | undefined, lang: string) {
   if (!lang || lang === "todos") return true;
   const a = (audio ?? "").toLowerCase();

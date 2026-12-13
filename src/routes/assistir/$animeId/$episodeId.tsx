@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { animeQuery, episodeQuery, introOf, titleOf, yearOf } from "@/lib/api";
+import { animeQuery, buildSources, episodeQuery, introOf, titleOf, variantsQuery, yearOf } from "@/lib/api";
 import { manualIntroQuery, useEpisodeRating } from "@/lib/episodeExtras";
 import { animePath, isWatched, recordHistory, setWatched, useLibrary } from "@/lib/library";
 import { RatingRow, VideoPlayer, type PlayerEpisode } from "@/components/site/VideoPlayer";
@@ -60,6 +60,10 @@ function WatchPage() {
 
   const streams = useMemo(() => (episode.data?.streams ?? []).filter((s) => !s.is_offline && s.url.startsWith("https://")), [episode.data]);
   const stream = streams.find((s) => labelOf(s.audio) === lang) ?? streams[0];
+  // Qualidades do vídeo escolhido (uma por fonte), para o player não depender da playlist misturada.
+  const variants = useQuery(variantsQuery(stream?.url ?? ""));
+  const sources = useMemo(() => (stream ? buildSources(stream.url, variants.data ?? []) : []), [stream, variants.data]);
+  const sourcesReady = !stream || variants.isFetched;
 
   const ordered = useMemo(
     () => (anime.data?.episodes ?? []).toSorted((a, b) => a.season - b.season || a.number - b.number),
@@ -163,16 +167,17 @@ function WatchPage() {
         <p className="flex aspect-video items-center justify-center bg-black/40 text-white/60">{episode.error.message}</p>
       ) : !episode.data ? (
         <div className="aspect-video animate-pulse bg-black/40" />
+      ) : stream && !sourcesReady ? (
+        <div className="aspect-video animate-pulse bg-black/40" />
       ) : stream ? (
         <VideoPlayer
           key={stream.url}
-          src={stream.url}
+          sources={sources}
           startAt={startAt}
           title={movie ? label : `T${season}:E${number} "${current?.title || label}"`}
           subtitle={title}
           season={season}
           number={number}
-          qualities={stream.qualities ?? []}
           episodes={playerEpisodes}
           currentId={episodeId}
           languages={streams.map((s) => labelOf(s.audio))}
