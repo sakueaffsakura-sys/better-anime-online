@@ -30,11 +30,11 @@ function Home() {
   return (
     <>
       <AppModal />
-      {data ? <HeroStrip items={hero} /> : <div className="h-[300px] animate-pulse bg-card" />}
+      {data ? <HeroStrip items={hero} /> : <div className="h-[300px] animate-pulse bg-white/5" />}
       <div className="mx-auto max-w-[1140px] px-4">
         {error && <p className="py-10 text-center text-muted-foreground">{error.message}</p>}
         {latest && (
-          <section className="mt-10">
+          <section className="mt-12">
             <SectionTitle title="Últimos Lançamentos" more="/lancamentos" />
             <div className="grid gap-x-[30px] gap-y-[13px] sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {latest.items.slice(0, 12).map((it, i) => <EpisodeCard key={`${it.id}-${i}`} item={it} />)}
@@ -44,7 +44,7 @@ function Home() {
         {added && (
           <section className="mt-14">
             <SectionTitle title="Últimos animes" more="/animes" />
-            <div className="grid grid-cols-2 gap-x-[30px] gap-y-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            <div className="grid grid-cols-2 gap-x-[30px] sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
               {added.items.slice(0, 12).map((it) => <NewAnimeCard key={it.id} item={it} />)}
             </div>
           </section>

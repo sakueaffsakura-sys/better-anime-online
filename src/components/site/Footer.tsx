@@ -48,27 +48,36 @@ function SocialLinks() {
   );
 }
 
+// Rodapé como o clássico: imagem de fundo (a capa do painel) sob um véu escuro, metade de cima
+// sumindo para a cor da página, logo em texto, mapa do site, selo do Google Play e redes.
 export function Footer() {
+  const image = useSiteConfig()?.bg_image_url;
   return (
-    <footer className="relative mt-16 overflow-hidden bg-linear-to-b from-transparent via-[#0d0f18] to-[#0b0c14]">
-      {/* Céu noturno com lua, desenhado em CSS. */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_115%,#5c6680_0,#2a3045_18%,transparent_42%),radial-gradient(ellipse_at_15%_90%,#1c2131_0,transparent_45%),radial-gradient(ellipse_at_85%_90%,#1c2131_0,transparent_45%)]" />
-      {/* Lua: disco escuro com a borda iluminada, como no fundo do clássico. */}
-      <div className="absolute left-1/2 top-[30%] h-[640px] w-[640px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,#1a1f2e_0,#1a1f2e_58%,#59637d_66%,rgba(89,99,125,0.25)_70%,transparent_76%)] opacity-80" />
-      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-[radial-gradient(ellipse_at_8%_100%,#3a4256_0,transparent_45%),radial-gradient(ellipse_at_92%_100%,#3a4256_0,transparent_45%)] opacity-70" />
-      <div className="relative mx-auto flex max-w-[1140px] flex-col items-center gap-4 px-4 py-14 text-center">
-        <div>
-          <Link to="/" className="text-[30px] font-normal text-white">Better Anime</Link>
-          <p className="mt-1 text-[11px] text-white/70">© Copyright Better Anime 2026 - Todos os direitos reservados</p>
-        </div>
-        <nav aria-label="Mapa do site" className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-[15px] text-white">
-          <Link to="/" className="hover:text-primary">Home</Link>
-          <Link to="/animes" className="hover:text-primary">Animes</Link>
-          <a href={PRIVACY} target="_blank" rel="noreferrer" className="hover:text-primary">Política de Privacidade</a>
-          <Link to="/termos" className="hover:text-primary">Termos de Uso</Link>
-          <Link to="/contato" className="hover:text-primary">Contato</Link>
-        </nav>
+    <footer className="relative mt-16 flex w-full flex-col items-center overflow-hidden py-10">
+      {image ? (
+        <img src={image} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,#5c6680_0,#2a3045_22%,transparent_48%),radial-gradient(ellipse_at_10%_100%,#2c3346_0,transparent_45%),radial-gradient(ellipse_at_90%_100%,#2c3346_0,transparent_45%)]" />
+      )}
+      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(0deg,rgba(11,11,14,0.9)_0,rgba(11,11,14,0.8)_22%,rgba(7,6,10,0.7)_58%,rgba(7,6,10,0.65)_100%)]" />
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 z-[1] h-1/2 bg-linear-to-t from-[rgba(19,18,25,0)] to-[#131219]" />
+      <div className="relative z-[2] mb-[25px] flex flex-col items-center">
+        <Link to="/" className="text-[32px] text-white">Better Anime</Link>
+        <span className="pt-1 text-[12.8px] text-[#ccc]">© Copyright Better Anime 2026 - Todos os direitos reservados</span>
+      </div>
+      <nav aria-label="Mapa do site" className="relative z-[2] mb-4">
+        <ul className="flex flex-wrap justify-center">
+          <li className="pr-[15px]"><Link to="/" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Home</Link></li>
+          <li className="pr-[15px]"><Link to="/animes" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Animes</Link></li>
+          <li className="pr-[15px]"><a href={PRIVACY} target="_blank" rel="noreferrer" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Política de Privacidade</a></li>
+          <li className="pr-[15px]"><Link to="/termos" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Termos de Uso</Link></li>
+          <li><Link to="/contato" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Contato</Link></li>
+        </ul>
+      </nav>
+      <div className="relative z-[2] mb-2">
         <GooglePlayBadge />
+      </div>
+      <div className="relative z-[2]">
         <SocialLinks />
       </div>
     </footer>

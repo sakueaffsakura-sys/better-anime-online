@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { searchQuery, titleOf, yearOf } from "@/lib/api";
 
 // Campo "Buscar..." do cabeçalho, com sugestões (pôster + título) enquanto digita.
-export function SearchBox({ autoFocus = false, onDone }: { autoFocus?: boolean; onDone?: () => void }) {
+export function SearchBox({ autoFocus = false, onDone, header = false }: { autoFocus?: boolean; onDone?: () => void; header?: boolean }) {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [term, setTerm] = useState("");
@@ -44,17 +44,25 @@ export function SearchBox({ autoFocus = false, onDone }: { autoFocus?: boolean; 
         }}
         onFocus={() => setOpen(true)}
         // Espera o clique na sugestão terminar antes de fechar a lista.
-        onBlur={() => setTimeout(() => setOpen(false), 200)}
+        onBlur={(e) => {
+          const empty = !e.currentTarget.value.trim();
+          setTimeout(() => {
+            setOpen(false);
+            if (header && empty) onDone?.();
+          }, 200);
+        }}
         placeholder="Buscar..."
         aria-label="Buscar anime"
         autoComplete="off"
-        className="h-10 w-full rounded-full border border-input bg-card pl-4 pr-10 text-sm outline-hidden focus:border-primary"
+        className={header
+          ? "h-10 w-full rounded-[20px] bg-[rgba(28,27,35,0.6)] pl-5 pr-11 text-base text-white outline-hidden"
+          : "h-10 w-full rounded-full border border-input bg-card pl-4 pr-10 text-sm outline-hidden focus:border-primary"}
       />
-      <button aria-label="Buscar" className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground">
-        <Search className="h-4 w-4" />
+      <button aria-label="Buscar" className={header ? "absolute right-[3px] top-[2px] flex h-[35px] w-[35px] items-center justify-center text-white" : "absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"}>
+        <Search className={header ? "h-[19px] w-[19px]" : "h-4 w-4"} strokeWidth={header ? 3.2 : 2} />
       </button>
       {open && term.length >= 2 && (
-        <div className="absolute left-0 right-0 top-12 z-50 overflow-hidden rounded-md border border-border bg-popover shadow-xl md:w-96">
+        <div className="absolute right-0 top-12 z-50 w-full min-w-[300px] overflow-hidden rounded-md border border-border bg-[#1c1b23] shadow-xl md:w-96">
           {results.map((r) => (
             <Link
               key={r.id}

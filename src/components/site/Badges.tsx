@@ -3,12 +3,12 @@ type Tone = "dark" | "red" | "slate";
 const TONES: Record<Tone, string> = {
   dark: "bg-black text-white",
   red: "bg-[#dc3545] text-white",
-  slate: "bg-[#5a6270] text-white",
+  slate: "bg-[rgb(74,85,104)] text-white",
 };
 
 export function Badge({ children, tone = "dark" }: { children: string; tone?: Tone }) {
   return (
-    <span className={`rounded-[3px] px-1.5 py-[3px] text-[10px] font-medium uppercase leading-none ${TONES[tone]}`}>
+    <span className={`rounded-[2px] px-2 py-[2px] text-[11.2px] font-extralight uppercase leading-[16.8px] ${TONES[tone]}`}>
       {children}
     </span>
   );

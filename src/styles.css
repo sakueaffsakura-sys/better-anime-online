@@ -159,3 +159,18 @@ body {
 }
 .snow-right { animation: snow-fall-right linear infinite; }
 .snow-left { animation: snow-fall-left linear infinite; }
+
+/* Cor de destaque do Better Anime: azul no tema padrão, vermelho no tema de Natal (painel > Aparência). */
+.ba-theme {
+  --ba: #1638d4;
+  --ba-hover: #2a4cf0;
+  --ba-glow: rgba(22, 56, 212, 0.8);
+  --ba-grad: linear-gradient(0deg, rgba(51, 85, 212, 0.5), #0b37ff);
+}
+.ba-theme[data-theme="natal"] {
+  --ba: #b31b1b;
+  --ba-hover: #d12a2a;
+  --ba-glow: rgba(148, 7, 66, 0.8);
+  --ba-grad: linear-gradient(0deg, rgba(212, 51, 51, 0.5), #ff0000);
+}
+body { background-color: #131219; }
