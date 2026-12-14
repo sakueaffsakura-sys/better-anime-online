@@ -1,5 +1,6 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
+import iconeBa from "@/assets/icone-ba-claro.png.asset.json";
 import { supabase } from "./supabase";
 
 // Aparência do site definida no painel (aba Aparência > Site). Redes sociais e cor das listras são as mesmas do app.
@@ -53,6 +54,6 @@ export function capaOf(cfg: SiteConfig | null): string {
   return bg === "natal" ? NATAL_CAPA : ORIGINAL_CAPA;
 }
 
-/** Logo do site: o enviado no painel ou o logo padrão do site. */
-export const SITE_LOGO = "/logo.png";
+/** Logo do site: o enviado no painel ou o símbolo BA. */
+export const SITE_LOGO = iconeBa.url;
 export const logoOf = (cfg: SiteConfig | null) => cfg?.site_logo_url || SITE_LOGO;
