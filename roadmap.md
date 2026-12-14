@@ -1,4 +1,4 @@
 # Roadmap
 
-- [x] Colocar a imagem no cabeçalho: símbolo BA no lugar do logo atual.
-- [x] Conferir no navegador como o símbolo ficou no cabeçalho (computador e celular).
+- [x] Restaurar o logo anterior do cabeçalho e conferir na prévia.
+- [x] Colocar o símbolo BA somente no ícone da aba e conferir seu carregamento.

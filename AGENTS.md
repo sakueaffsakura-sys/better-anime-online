@@ -31,6 +31,9 @@ use the editor.
 
 ## Linting
 
+The header logo uses `logoOf(useSiteConfig())` so the existing panel configuration remains authoritative; browser-tab icons must not replace it.
+The browser-tab icon is a square local `public/favicon.png` referenced by the root head; keep it independent of the panel's header logo.
+
 The `lint` script runs Oxlint with the rules in `oxlint.config.ts`.
 Run it after changing code and fix each finding in the code: do not disable a
 rule, add an ignore or add a cast. Fix type errors first.
