@@ -69,7 +69,8 @@ type Panel = "none" | "speed" | "episodes" | "language";
 // Velocidade e brilho valem para os próximos episódios enquanto a página estiver aberta (como no app).
 const session = { speed: 1, brightness: 0.67 };
 
-const isMp4 = (url: string) => /\.mp4(\?|$)/i.test(url);
+// Arquivo de vídeo comum (não HLS): toca direto no <video>, sem hls.js (ex.: MP4/WebM do pCloud).
+const isMp4 = (url: string) => /\.(mp4|m4v|webm|mov|mkv)(\?|$)/i.test(url);
 
 function fmtShort(sec: number) {
   const s = Math.max(0, Math.floor(sec));

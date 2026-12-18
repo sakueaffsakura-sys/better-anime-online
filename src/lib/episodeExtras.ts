@@ -83,7 +83,7 @@ const MediaRow = z.object({
   season: z.number(),
   number: z.number(),
   audio: z.string(),
-  kind: z.enum(["video", "embed", "partner"]).catch("video"),
+  kind: z.enum(["video", "embed", "partner", "pcloud"]).catch("video"),
   url: z.string(),
 });
 export type CustomMedia = z.infer<typeof MediaRow>;
@@ -103,6 +103,52 @@ export const customMediaQuery = (animeId: string) =>
       return rows.success ? rows.data.filter((r) => r.kind === "partner" || r.url.startsWith("https://")) : [];
     },
     staleTime: 60 * 1000,
+  });
+
+// pCloud: o painel guarda o link compartilhado (arquivo, ou pasta + "#fileid=N"). O endereço do vídeo é
+// pedido ao pCloud aqui, pelo navegador de quem assiste, porque o pCloud amarra esse endereço ao IP de quem pediu.
+// Contas dos EUA respondem em api.pcloud.com e da Europa em eapi.pcloud.com: tentamos as duas.
+const PC_API = ["https://api.pcloud.com", "https://eapi.pcloud.com"];
+const PcDownload = z.object({ result: z.number(), hosts: z.array(z.string()).optional(), path: z.string().optional() });
+
+export function pcloudRef(url: string): { code: string; fileid: string | null } | null {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "https:" || !/(^|\.)pcloud\.(link|com)$/i.test(u.hostname)) return null;
+    const code = u.searchParams.get("code");
+    if (!code || !/^[A-Za-z0-9_-]{6,80}$/.test(code)) return null;
+    const fileid = /fileid=(\d+)/.exec(u.hash)?.[1] ?? u.searchParams.get("fileid");
+    return { code, fileid: fileid && /^\d+$/.test(fileid) ? fileid : null };
+  } catch {
+    return null;
+  }
+}
+
+export const pcloudQuery = (shareUrl: string | null) =>
+  queryOptions({
+    queryKey: ["pcloud", shareUrl],
+    queryFn: async (): Promise<string> => {
+      const ref = shareUrl ? pcloudRef(shareUrl) : null;
+      if (!ref) throw new Error("Link do pCloud inválido.");
+      for (const host of PC_API) {
+        const u = new URL(`${host}/getpublinkdownload`);
+        u.searchParams.set("code", ref.code);
+        if (ref.fileid) u.searchParams.set("fileid", ref.fileid);
+        const res = await fetch(u, { cache: "no-store" }).catch(() => null);
+        const j = PcDownload.safeParse(await res?.json().catch(() => null));
+        if (!j.success) continue;
+        const { result, hosts, path } = j.data;
+        if (result === 0 && hosts?.length && path) return `https://${hosts[0]}${path}`;
+        // 7001/7002 = link não existe nesta região; outro erro (ex.: tráfego do mês acabou) não muda na outra.
+        if (result !== 7001 && result !== 7002) break;
+      }
+      throw new Error("Vídeo do pCloud indisponível agora.");
+    },
+    enabled: !!shareUrl,
+    // O endereço vale por algumas horas; pedimos de novo a cada play.
+    staleTime: 0,
+    gcTime: 60 * 1000,
+    retry: 1,
   });
 
 // Players dos parceiros (CineVS, SushiAnimes): o link é pedido na hora do play, então nunca expira.
