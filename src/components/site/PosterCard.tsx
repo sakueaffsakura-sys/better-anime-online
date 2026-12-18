@@ -1,3 +1,4 @@
+import { tmdb } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { titleOf, yearOf, type AnimeItem } from "@/lib/api";
 import { Badge } from "./Badges";
@@ -11,7 +12,7 @@ export function PosterCard({ item, eager = false }: { item: AnimeItem; eager?: b
     <Link to="/anime/$id" params={{ id: item.id }} title={title} className="group relative mb-[30px] block min-w-0">
       <div className="relative overflow-hidden rounded-t-[5px]">
         {item.poster_src ? (
-          <img src={item.poster_src} alt={title} loading={eager ? "eager" : "lazy"} className="h-[280px] w-full object-cover" />
+          <img src={tmdb(item.poster_src, "w342")} alt={title} loading={eager ? "eager" : "lazy"} decoding="async" className="h-[280px] w-full object-cover" />
         ) : (
           <div className="h-[280px] w-full bg-white/5" />
         )}

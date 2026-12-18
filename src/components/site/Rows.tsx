@@ -1,9 +1,11 @@
+import { tmdb } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { Clock, Play, PlusCircle, Plus } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { animeQuery, titleOf, type AnimeItem } from "@/lib/api";
 import { AudioBadges, Badge, isFinal } from "./Badges";
 import { PosterCard } from "./PosterCard";
+import { useInView } from "@/hooks/use-in-view";
 
 // Cartão horizontal de "Últimos Lançamentos" (card-horizontal do clássico): 190px de altura, véu 40%
 // que escurece no hover, play descendo de cima. O "id" é do EPISÓDIO, então abre o player.
@@ -14,7 +16,7 @@ export function EpisodeCard({ item }: { item: AnimeItem }) {
   return (
     <Link to="/episodio/$episodeId" params={{ episodeId: item.id }} title={label} className="group relative block h-[190px] min-w-0 overflow-hidden rounded-[3px]">
       <div className="relative h-full w-full overflow-hidden">
-        {image && <img src={image} alt={label} loading="lazy" className="h-full w-full object-cover" />}
+        {image && <img src={tmdb(image, "w500")} alt={label} loading="lazy" decoding="async" className="h-full w-full object-cover" />}
         <div className="absolute inset-0 bg-black/40 transition-colors duration-[600ms] group-hover:bg-black/60" />
       </div>
       <p className="absolute left-0 top-0 z-[2] flex items-center gap-1 pl-2.5 pt-2.5 text-[11.2px] font-extralight">
@@ -55,13 +57,16 @@ export function SectionTitle({ title, more }: { title: string; more?: "/lancamen
 
 // Cartão vertical de "Últimos animes" (new-added do clássico): 165x280, degradê em cima e embaixo.
 export function NewAnimeCard({ item }: { item: AnimeItem }) {
-  const { data } = useQuery(animeQuery(item.id));
+  // O catálogo já manda a contagem na maioria dos casos; se faltar, busca só quando o cartão aparece na tela.
+  const [ref, visible] = useInView<HTMLAnchorElement>();
+  const known = item.episodes_count ?? undefined;
+  const { data } = useQuery({ ...animeQuery(item.id), enabled: known === undefined && visible });
   const title = titleOf(item.titles);
-  const count = data?.episodes.length;
+  const count = known ?? data?.episodes.length;
   return (
-    <Link to="/anime/$id" params={{ id: item.id }} title={title} className="group relative mb-4 block min-w-0">
+    <Link ref={ref} to="/anime/$id" params={{ id: item.id }} title={title} className="group relative mb-4 block min-w-0">
       <div className="relative h-[280px] overflow-hidden rounded-t-[5px]">
-        {item.poster_src && <img src={item.poster_src} alt={title} loading="lazy" className="h-[280px] w-full object-cover" />}
+        {item.poster_src && <img src={tmdb(item.poster_src, "w342")} alt={title} loading="lazy" decoding="async" className="h-[280px] w-full object-cover" />}
         <div className="absolute inset-x-0 top-0 h-[30%] bg-linear-to-b from-black/80 to-transparent transition-all duration-[600ms] group-hover:h-[110%]" />
         <div className="absolute inset-x-0 bottom-0 h-[30%] bg-linear-to-t from-black/80 to-transparent" />
       </div>

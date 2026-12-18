@@ -1,3 +1,4 @@
+import { tmdb } from "@/lib/utils";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { LogOut, Play, Trash2 } from "lucide-react";
@@ -125,7 +126,7 @@ function ProfilePage() {
                 const pct = h.duration > 0 ? Math.min(100, Math.round((h.position / h.duration) * 100)) : 0;
                 return (
                   <div key={h.ref.path} className="flex gap-3 rounded-[4px] bg-[#131219] p-2">
-                    {h.ref.image && <img src={h.ref.image} alt="" loading="lazy" className="h-24 w-16 shrink-0 object-cover" />}
+                    {h.ref.image && <img src={tmdb(h.ref.image, "w185")} alt="" loading="lazy" decoding="async" className="h-24 w-16 shrink-0 object-cover" />}
                     <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
                       <p className="truncate text-sm font-bold">{h.ref.title}</p>
                       <p className="truncate text-xs text-white/50">
@@ -187,7 +188,7 @@ function FavoriteCard({ item, onRemove }: { item: Ref; onRemove: () => void }) {
     <article className="group relative min-w-0">
       <Link to="/anime/$id" params={{ id: idOf(item.path) }} className="block">
         <div className="relative aspect-[160/260] overflow-hidden bg-[#131219]">
-          {item.image && <img src={item.image} alt={item.title} loading="lazy" className="h-full w-full object-cover" />}
+          {item.image && <img src={tmdb(item.image, "w342")} alt={item.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />}
           <span className="absolute right-2 top-3 text-base text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">FULL HD</span>
         </div>
         <h3 className="mt-2 line-clamp-2 text-base font-bold leading-[19px] text-white">{item.title}</h3>

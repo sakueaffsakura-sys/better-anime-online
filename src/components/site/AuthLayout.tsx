@@ -36,7 +36,7 @@ export const authButton =
 export function translateAuthError(message: string) {
   const m = message.toLowerCase();
   if (m.includes("invalid login")) return "E-mail ou senha incorretos.";
-  if (m.includes("email not confirmed")) return "Confirme seu e-mail antes de entrar (veja sua caixa de entrada).";
+  if (m.includes("email not confirmed")) return "Não foi possível entrar agora. Tente de novo em instantes.";
   if (m.includes("already registered") || m.includes("already been registered")) return "Este e-mail já tem conta. Faça login.";
   if (m.includes("password") && m.includes("6")) return "A senha precisa ter pelo menos 6 caracteres.";
   if (m.includes("rate limit") || m.includes("too many")) return "Muitas tentativas. Espere um pouco e tente de novo.";

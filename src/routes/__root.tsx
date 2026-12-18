@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { CachePersist } from "@/components/site/CachePersist";
 import {
   Outlet,
   Link,
@@ -131,6 +132,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <CachePersist />
       <AuthProvider>
         <ThemeRoot>
           <SiteBackground />

@@ -43,13 +43,15 @@ function RegisterPage() {
       toast.error(translateAuthError(error.message));
       return;
     }
-    if (data.session) {
-      toast.success("Conta criada!");
-      await navigate({ to: "/perfil" });
-    } else {
-      toast.success("Conta criada! Confirme pelo link enviado ao seu e-mail e depois faça login.");
+    // Sem verificação de e-mail: a conta já nasce confirmada; se o cadastro não abriu sessão, entra direto.
+    const signed = data.session ? { error: null } : await supabase().auth.signInWithPassword({ email: email.trim(), password });
+    if (signed.error) {
+      toast.success("Conta criada! Faça login para continuar.");
       await navigate({ to: "/login" });
+      return;
     }
+    toast.success("Conta criada!");
+    await navigate({ to: "/perfil" });
   };
 
   return (

@@ -1,3 +1,4 @@
+import { tmdb } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Clock } from "lucide-react";
@@ -13,7 +14,21 @@ const runtimeText = (min?: number | null) => {
 // No mouse (hover) ou ao tocar no celular, cresce para 500px (as outras encolhem) e o painel com gradiente
 // entra pela esquerda; no celular o "Assistir" é que abre o anime.
 function HeroCard({ item, index, active, onTap }: { item: AnimeItem; index: number; active: boolean; onTap: () => void }) {
-  const { data } = useQuery(animeQuery(item.id));
+  // Detalhes (gêneros, sinopse) só quando o cartão abre: antes eram 6 pedidos extras ao abrir a página.
+  const [peek, setPeek] = useState(false);
+  const card = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = card.current;
+    if (!el || peek) return;
+    const open = () => setPeek(true);
+    el.addEventListener("pointerenter", open);
+    el.addEventListener("focusin", open);
+    return () => {
+      el.removeEventListener("pointerenter", open);
+      el.removeEventListener("focusin", open);
+    };
+  }, [peek]);
+  const { data } = useQuery({ ...animeQuery(item.id), enabled: peek || active });
   const hero = data?.hero;
   const title = titleOf(item.titles);
   const image = item.poster_src ?? item.backdrop_src ?? hero?.backdrop_src;
@@ -25,12 +40,14 @@ function HeroCard({ item, index, active, onTap }: { item: AnimeItem; index: numb
   return (
     <article
       data-active={active}
+      ref={card}
       className="group relative h-[300px] w-[16.6667%] min-w-0 overflow-hidden transition-all duration-[600ms] hover:w-[500px] data-[active=true]:w-[500px] max-md:w-1/4 max-md:[&:nth-child(n+5)]:hidden"
     >
       {image && (
         <img
-          src={image}
+          src={tmdb(image, "w500")}
           alt={title}
+          decoding="async"
           loading={index < 3 ? "eager" : "lazy"}
           fetchPriority={index === 0 ? "high" : "auto"}
           className="absolute inset-0 h-full w-full object-cover"

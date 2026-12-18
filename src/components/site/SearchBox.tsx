@@ -1,3 +1,4 @@
+import { tmdb } from "@/lib/utils";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
@@ -71,7 +72,7 @@ export function SearchBox({ autoFocus = false, onDone, header = false }: { autoF
               onClick={finish}
               className="flex items-center gap-3 border-b border-border p-2 last:border-0 hover:bg-accent"
             >
-              {r.poster_src && <img src={r.poster_src} alt="" loading="lazy" className="h-16 w-11 shrink-0 rounded object-cover" />}
+              {r.poster_src && <img src={tmdb(r.poster_src, "w185")} alt="" loading="lazy" decoding="async" className="h-16 w-11 shrink-0 rounded object-cover" />}
               <span className="min-w-0">
                 <span className="line-clamp-2 text-sm font-medium">{titleOf(r.titles)}</span>
                 <span className="text-xs text-muted-foreground">{yearOf(r.published_at)} {r.audio ? `• ${r.audio}` : ""}</span>

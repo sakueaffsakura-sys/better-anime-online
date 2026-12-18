@@ -1,3 +1,4 @@
+import { tmdb } from "@/lib/utils";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Heart } from "lucide-react";
@@ -103,7 +104,7 @@ function AnimePage() {
           </dl>
         </div>
         <div className="flex w-[250px] shrink-0 flex-col items-center max-lg:w-[173px] max-md:mx-auto max-md:pb-10">
-          {h.poster_src && <img src={h.poster_src} alt={title} className="h-[250px] w-[185px] rounded-[6px] object-cover max-lg:w-[173px]" />}
+          {h.poster_src && <img src={tmdb(h.poster_src, "w342")} alt={title} decoding="async" className="h-[250px] w-[185px] rounded-[6px] object-cover max-lg:w-[173px]" />}
           {h.score ? (
             <p className="mt-2.5 w-full rounded-[11px] border border-white/40 py-0.5 text-center text-[14.4px] font-light">Nota {h.score.toFixed(1)}</p>
           ) : null}
