@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { animeQuery, buildSources, episodeQuery, introOf, titleOf, variantsQuery, yearOf, type Stream, type VideoSource } from "@/lib/api";
-import { customMediaQuery, manualIntroQuery, useEpisodeRating } from "@/lib/episodeExtras";
+import { customMediaQuery, manualIntroQuery, partnerQuery, useEpisodeRating } from "@/lib/episodeExtras";
 import { animePath, isWatched, recordHistory, setWatched, useLibrary } from "@/lib/library";
 import { RatingRow, VideoPlayer, type PlayerEpisode } from "@/components/site/VideoPlayer";
 import { EmbedPlayer } from "@/components/site/EmbedPlayer";
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/assistir/$animeId/$episodeId")({
 });
 
 const LANG_KEY = "ba_audio";
-type Choice = { label: string; kind: "api" | "video" | "embed"; url: string; qualities: string[]; chapters: Stream["chapters"] };
+type Choice = { label: string; kind: "api" | "video" | "embed" | "partner"; url: string; mediaId: number | null; qualities: string[]; chapters: Stream["chapters"] };
 
 const labelOf = (audio: string) => (audio.toLowerCase().startsWith("dub") ? "Dublado" : audio.toLowerCase().startsWith("leg") ? "Legendado" : "Original");
 
@@ -77,10 +77,10 @@ function WatchPage() {
   const choices = useMemo<Choice[]>(() => {
     const list: Choice[] = (episode.data?.streams ?? [])
       .filter((s) => !s.is_offline && s.url.startsWith("https://"))
-      .map((s) => ({ label: labelOf(s.audio), kind: "api", url: s.url, qualities: s.qualities ?? [], chapters: s.chapters ?? null }));
+      .map((s) => ({ label: labelOf(s.audio), kind: "api", url: s.url, mediaId: null, qualities: s.qualities ?? [], chapters: s.chapters ?? null }));
     for (const m of custom.data ?? []) {
       if (m.season !== season || m.number !== number) continue;
-      const c: Choice = { label: labelOf(m.audio), kind: m.kind, url: m.url, qualities: [], chapters: null };
+      const c: Choice = { label: labelOf(m.audio), kind: m.kind, url: m.url, mediaId: m.id, qualities: [], chapters: null };
       const i = list.findIndex((x) => x.label === c.label);
       if (i >= 0) list[i] = c;
       else list.push(c);
@@ -90,12 +90,14 @@ function WatchPage() {
   const stream = choices.find((c) => c.label === lang) ?? choices[0];
   // Qualidades do vídeo escolhido (uma por fonte), para o player não depender da playlist misturada.
   const variants = useQuery(variantsQuery(stream?.kind === "api" ? stream.url : ""));
+  const partner = useQuery(partnerQuery(stream?.kind === "partner" ? stream.mediaId : null));
   const sources = useMemo<VideoSource[]>(() => {
     if (!stream) return [];
+    if (stream.kind === "partner") return partner.data ? [{ url: partner.data.url, label: "Padrão", height: 0 }] : [];
     if (stream.kind !== "api") return [{ url: stream.url, label: "Padrão", height: 0 }];
     return buildSources(stream.url, variants.data ?? []);
-  }, [stream, variants.data]);
-  const sourcesReady = !stream || stream.kind !== "api" || variants.isFetched;
+  }, [stream, variants.data, partner.data]);
+  const sourcesReady = !stream || (stream.kind === "partner" ? !partner.isPending : stream.kind !== "api" || variants.isFetched);
   const waiting = (!episode.data && !episode.error) || custom.isPending;
 
   const title = anime.data ? titleOf(anime.data.hero.titles) : episode.data ? titleOf(episode.data.anime.titles) : "";

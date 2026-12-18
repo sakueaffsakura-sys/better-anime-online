@@ -79,10 +79,11 @@ export function useEpisodeRating(episodeKey: string, animePath: string, animeTit
 }
 
 const MediaRow = z.object({
+  id: z.number(),
   season: z.number(),
   number: z.number(),
   audio: z.string(),
-  kind: z.enum(["video", "embed"]).catch("video"),
+  kind: z.enum(["video", "embed", "partner"]).catch("video"),
   url: z.string(),
 });
 export type CustomMedia = z.infer<typeof MediaRow>;
@@ -94,12 +95,35 @@ export const customMediaQuery = (animeId: string) =>
     queryFn: async (): Promise<CustomMedia[]> => {
       const { data, error } = await supabase()
         .from("episode_media")
-        .select("season,number,audio,kind,url")
+        .select("id,season,number,audio,kind,url")
         .eq("anime_id", animeId)
         .limit(2000);
       if (error) return [];
       const rows = z.array(MediaRow).safeParse(data ?? []);
-      return rows.success ? rows.data.filter((r) => r.url.startsWith("https://")) : [];
+      return rows.success ? rows.data.filter((r) => r.kind === "partner" || r.url.startsWith("https://")) : [];
     },
     staleTime: 60 * 1000,
+  });
+
+// Players dos parceiros (CineVS, SushiAnimes): o link é pedido na hora do play, então nunca expira.
+// A SushiAnimes só entrega o vídeo com o Referer do site deles; o navegador não deixa mandar esse
+// cabeçalho, então o vídeo passa pelo nosso servidor (/api/stream), sem abrir o site deles.
+const PARTNER_FN = "https://rexhwwqjmblsmwfyfnwo.supabase.co/functions/v1/partner-resolve";
+const Resolved = z.object({ kind: z.string(), url: z.string(), referer: z.string().optional() });
+
+export const partnerQuery = (mediaId: number | null) =>
+  queryOptions({
+    queryKey: ["partner", mediaId],
+    queryFn: async (): Promise<{ url: string; hls: boolean }> => {
+      const res = await fetch(`${PARTNER_FN}?id=${mediaId}`, { cache: "no-store" });
+      const parsed = Resolved.safeParse(await res.json().catch(() => null));
+      if (!res.ok || !parsed.success || !parsed.data.url.startsWith("https://")) throw new Error("Player do parceiro indisponível agora.");
+      const { kind, url, referer } = parsed.data;
+      const hls = kind === "hls" || url.includes(".m3u8");
+      return { url: referer && !hls ? `/api/stream?u=${encodeURIComponent(url)}` : url, hls };
+    },
+    enabled: mediaId !== null,
+    staleTime: 0,
+    gcTime: 60 * 1000,
+    retry: 1,
   });
