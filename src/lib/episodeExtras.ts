@@ -134,7 +134,8 @@ export const pcloudQuery = (shareUrl: string | null) =>
         const u = new URL(`${host}/getpublinkdownload`);
         u.searchParams.set("code", ref.code);
         if (ref.fileid) u.searchParams.set("fileid", ref.fileid);
-        const res = await fetch(u, { cache: "no-store" }).catch(() => null);
+        // Sem referer: links do pCloud recusam pedido vindo de outro site (erro 7010).
+        const res = await fetch(u, { cache: "no-store", referrerPolicy: "no-referrer" }).catch(() => null);
         const j = PcDownload.safeParse(await res?.json().catch(() => null));
         if (!j.success) continue;
         const { result, hosts, path } = j.data;
