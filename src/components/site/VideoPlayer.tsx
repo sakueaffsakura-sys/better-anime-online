@@ -48,6 +48,8 @@ type Props = {
   subtitle: string;
   season: number;
   number: number;
+  /** Filme: sem temporada, sem lista de episódios e sem "próximo episódio". */
+  movie?: boolean;
   episodes: PlayerEpisode[];
   currentId: string;
   languages: string[];
@@ -538,10 +540,10 @@ export function VideoPlayer(props: Props) {
             </div>
             <div className="flex items-center justify-between pb-0.5">
               <Action icon={<Gauge />} label={`Velocidade (${speedLabel(speed)})`} short={speedLabel(speed)} landscape={landscape} wide={wide} onClick={() => openPanel("speed")} />
-              <Action icon={<ListVideo />} label="Episódios" landscape={landscape} wide={wide} onClick={() => openPanel("episodes")} />
+              {!props.movie && <Action icon={<ListVideo />} label="Episódios" landscape={landscape} wide={wide} onClick={() => openPanel("episodes")} />}
               <Action icon={<Captions />} label="Idioma e legendas" landscape={landscape} wide={wide} onClick={() => openPanel("language")} />
               <Action icon={<Proportions />} label="Ajustar tela" landscape={landscape} wide={wide} disabled={!hasMedia} onClick={() => { setZoomed((z) => !z); bump(); }} />
-              <Action icon={<StepForward />} label="Próx. ep." landscape={landscape} wide={wide} disabled={!hasNext} onClick={onNext} />
+              {!props.movie && <Action icon={<StepForward />} label="Próx. ep." landscape={landscape} wide={wide} disabled={!hasNext} onClick={onNext} />}
             </div>
           </div>
         </div>
@@ -551,7 +553,7 @@ export function VideoPlayer(props: Props) {
       {panel === "speed" && (
         <SpeedPanel current={speed} landscape={landscape} onPick={(v) => { setSpeed(v); setPanel("none"); bump(); }} />
       )}
-      {panel === "episodes" && (
+      {panel === "episodes" && !props.movie && (
         <EpisodesPanel
           episodes={props.episodes}
           season={props.season}
@@ -589,7 +591,7 @@ export function VideoPlayer(props: Props) {
         </button>
       )}
 
-      {showNext && (
+      {showNext && !props.movie && (
         <NextEpisodeCard
           landscape={landscape}
           onPlay={onNext}
@@ -608,7 +610,7 @@ export function VideoPlayer(props: Props) {
             <>
               <span className="text-xs text-white">Não foi possível reproduzir o vídeo.</span>
               <span className="max-w-64 text-[10px] text-[#B8B8C0]">{error}</span>
-              <span className="text-[10px] text-[#B8B8C0]">T{props.season} • EP {props.number} • {props.language}</span>
+              <span className="text-[10px] text-[#B8B8C0]">{props.movie ? "Filme" : `T${props.season} • EP ${props.number}`} • {props.language}</span>
               <span className="flex gap-4">
                 <button
                   type="button"

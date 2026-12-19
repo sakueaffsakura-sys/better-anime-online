@@ -33,7 +33,7 @@ export function EpisodeList({ animeId, episodes, currentId, movie = false, markA
 
   const needle = q.trim().toLowerCase();
   const shown = episodes
-    .filter((e) => e.season === season)
+    .filter((e) => movie || e.season === season) // filme da API vem sem temporada (null)
     .toSorted((a, b) => a.number - b.number)
     .filter((e) => !needle || `${episodeLabel(e, movie)} ${e.number} ${e.title ?? ""}`.toLowerCase().includes(needle));
 
@@ -56,7 +56,7 @@ export function EpisodeList({ animeId, episodes, currentId, movie = false, markA
 
   return (
     <div>
-      {markAll && (
+      {markAll && !movie && (
         <div className="mb-4 flex justify-end">
           <button onClick={markAllSeen} className="inline-flex items-center gap-2 rounded-[4px] bg-[#ffc107] px-3 py-1.5 text-base text-[#212529] hover:bg-[#e0a800]">
             <EyeOff className="h-[18px] w-[18px]" /> Marcar todos como Visto
@@ -64,7 +64,8 @@ export function EpisodeList({ animeId, episodes, currentId, movie = false, markA
         </div>
       )}
       <div className="mb-4 overflow-hidden rounded-[4px]">
-        {seasons.length > 1 && (
+        {/* Filme não tem temporada: sem abas de temporada e sem pesquisa. */}
+        {!movie && seasons.length > 1 && (
           <div className="no-scrollbar flex overflow-x-auto border border-[rgba(52,51,60,0.74)] bg-[#242327]">
             {seasons.map((s) => (
               <button
@@ -77,7 +78,7 @@ export function EpisodeList({ animeId, episodes, currentId, movie = false, markA
             ))}
           </div>
         )}
-        <div className="border border-[rgba(52,51,60,0.74)] bg-[#242327] px-5 py-3">
+        {!movie && <div className="border border-[rgba(52,51,60,0.74)] bg-[#242327] px-5 py-3">
           <input
             value={q}
             onChange={(ev) => setQ(ev.target.value)}
@@ -85,7 +86,7 @@ export function EpisodeList({ animeId, episodes, currentId, movie = false, markA
             aria-label="Pesquisar episódio"
             className="h-[38px] w-full rounded-[4px] bg-[#403f49] px-3 py-1.5 text-base text-white outline-hidden placeholder:text-white/50"
           />
-        </div>
+        </div>}
         <ul className="max-h-[562px] overflow-y-auto">
           {shown.map((e) => {
             const seen = isWatched(lib, path, e.season, e.number);

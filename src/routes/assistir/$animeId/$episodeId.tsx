@@ -221,6 +221,7 @@ function WatchPage() {
           subtitle={title}
           season={season}
           number={number}
+          movie={movie}
           episodes={playerEpisodes}
           currentId={episodeId}
           languages={choices.map((c) => c.label)}
