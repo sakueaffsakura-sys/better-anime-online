@@ -161,7 +161,9 @@ body {
 .snow-left { animation: snow-fall-left linear infinite; }
 
 /* Visual novo (igual ao app): fundo quase preto, superfícies azuladas e o azul do app.
+   As cores ficam no :root para valerem também nos menus e janelas que abrem fora da raiz do site.
    No tema de Natal (painel > Aparência) o destaque fica vermelho; o servidor volta ao padrão em 1º de janeiro. */
+:root,
 .ba-theme {
   --page: #0b0c12;
   --surface: #15161f;
@@ -180,6 +182,7 @@ body {
   --ba-page-glow: rgba(74, 119, 240, 0.35);
   --ba-grad: #4a77f0;
 }
+:root:has(.ba-theme[data-theme="natal"]),
 .ba-theme[data-theme="natal"] {
   --ba: #d0312d;
   --ba-hover: #e5524e;

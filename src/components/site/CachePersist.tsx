@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
-import { persistQueryClient } from "@tanstack/react-query-persist-client";
+import { persistQueryClient, removeOldestQuery } from "@tanstack/react-query-persist-client";
 import { useEffect } from "react";
 
 // Guarda no navegador o que muda pouco (início, listas, aparência, detalhes das obras). Ao voltar ao site,
@@ -17,7 +17,8 @@ export function CachePersist() {
     } catch {
       return;
     }
-    const persister = createSyncStoragePersister({ storage, key: "ba-cache-v1", throttleTime: 2000 });
+    // Se o navegador ficar sem espaço, apaga as obras mais antigas do cache em vez de parar de salvar.
+    const persister = createSyncStoragePersister({ storage, key: "ba-cache-v1", throttleTime: 2000, retry: removeOldestQuery });
     const [unsubscribe, restored] = persistQueryClient({
       queryClient,
       persister,

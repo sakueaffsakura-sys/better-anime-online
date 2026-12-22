@@ -173,7 +173,7 @@ function WatchPage() {
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 pb-10 pt-6 sm:px-6 xl:px-8">
-      <nav aria-label="Você está em" className="flex flex-wrap items-center gap-x-2 text-[13.5px] text-white/55">
+      <nav aria-label="Você está em" className="mb-3 flex flex-wrap items-center gap-x-2 text-[13.5px] text-white/55">
         <Link to="/" className="hover:text-white">Início</Link>
         <span aria-hidden="true">/</span>
         <Link to="/anime/$id" params={{ id: animeId }} className="max-w-[60vw] truncate hover:text-white">{title || "…"}</Link>

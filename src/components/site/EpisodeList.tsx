@@ -109,11 +109,11 @@ export function EpisodeList({ animeId, episodes, currentId, movie = false, markA
 
       {shown.length === 0 && <p className="rounded-xl bg-[var(--surface)] px-5 py-8 text-center text-sm text-white/50">Nenhum episódio.</p>}
 
-      <ul className={compact ? "grid max-h-[560px] gap-2 overflow-y-auto pr-1" : "grid gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"}>
+      <ul className={compact ? "grid max-h-[560px] gap-2 overflow-y-auto pr-1" : "grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 lg:grid-cols-3 xl:grid-cols-4"}>
         {shown.map((e) => {
           const seen = isWatched(lib, path, e.season, e.number);
           const active = e.id === currentId;
-          const image = e.still_src ?? fallbackImage;
+          const image = e.still_src || fallbackImage;
           const label = episodeLabel(e, movie);
           const name = !movie && e.title && !/^epis[oó]dio\s*\d+$/i.test(e.title.trim()) ? e.title : "";
           const audio = audioShort(e.audio);
