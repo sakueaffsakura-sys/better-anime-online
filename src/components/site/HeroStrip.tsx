@@ -1,119 +1,164 @@
 import { tmdb } from "@/lib/utils";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Clock } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { animeQuery, titleOf, type AnimeItem } from "@/lib/api";
+import { ChevronLeft, ChevronRight, Heart, Info, Play } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { animeQuery, titleOf, yearOf, type AnimeItem } from "@/lib/api";
+import { animePath, isFavorite, toggleFavorite, useLibrary } from "@/lib/library";
+import { audioShort } from "./PosterCard";
 
-const runtimeText = (min?: number | null) => {
-  if (!min) return "24 min";
-  return min >= 60 ? `${Math.floor(min / 60)} hr ${min % 60} min` : `${min} min`;
-};
+const ROTATE_MS = 9000;
 
-// Uma capa dos destaques, como o clássico: 1/6 da largura (1/4 no celular), 300px de altura, véu escuro.
-// No mouse (hover) ou ao tocar no celular, cresce para 500px (as outras encolhem) e o painel com gradiente
-// entra pela esquerda; no celular o "Assistir" é que abre o anime.
-function HeroCard({ item, index, active, onTap }: { item: AnimeItem; index: number; active: boolean; onTap: () => void }) {
-  // Detalhes (gêneros, sinopse) só quando o cartão abre: antes eram 6 pedidos extras ao abrir a página.
-  const [peek, setPeek] = useState(false);
-  const card = useRef<HTMLElement>(null);
+// Destaque grande da Home (como em apps de streaming): imagem larga, título, gêneros, sinopse e botões.
+// Troca sozinho a cada 9 s (para quando o mouse está em cima ou a aba está escondida).
+export function HeroBanner({ items }: { items: AnimeItem[] }) {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const count = items.length;
+  const go = useCallback((d: number) => setIndex((i) => (i + d + count) % Math.max(1, count)), [count]);
+  const box = useRef<HTMLElement>(null);
+
+  // Pausa com o mouse ou o foco do teclado dentro do destaque.
   useEffect(() => {
-    const el = card.current;
-    if (!el || peek) return;
-    const open = () => setPeek(true);
-    el.addEventListener("pointerenter", open);
-    el.addEventListener("focusin", open);
-    return () => {
-      el.removeEventListener("pointerenter", open);
-      el.removeEventListener("focusin", open);
+    const el = box.current;
+    if (!el) return;
+    const stop = () => setPaused(true);
+    const start = () => setPaused(false);
+    const leaveFocus = (e: FocusEvent) => {
+      if (!(e.relatedTarget instanceof Node && el.contains(e.relatedTarget))) setPaused(false);
     };
-  }, [peek]);
-  const { data } = useQuery({ ...animeQuery(item.id), enabled: peek || active });
-  const hero = data?.hero;
-  const title = titleOf(item.titles);
-  const image = item.poster_src ?? item.backdrop_src ?? hero?.backdrop_src;
-  const genres = item.genres ?? hero?.genres ?? [];
-  const synopsis = item.synopsis ?? hero?.synopsis;
-  const open = "group-hover:left-0 group-data-[active=true]:left-0";
-  // No computador o painel abre no hover; o clique só abre por toque ou teclado.
-  const byTouch = useRef(false);
+    el.addEventListener("pointerenter", stop);
+    el.addEventListener("pointerleave", start);
+    el.addEventListener("focusin", stop);
+    el.addEventListener("focusout", leaveFocus);
+    return () => {
+      el.removeEventListener("pointerenter", stop);
+      el.removeEventListener("pointerleave", start);
+      el.removeEventListener("focusin", stop);
+      el.removeEventListener("focusout", leaveFocus);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (paused || count < 2) return;
+    const t = window.setInterval(() => {
+      if (!document.hidden) go(1);
+    }, ROTATE_MS);
+    return () => window.clearInterval(t);
+  }, [paused, count, go]);
+
+  const item = items[index];
+  if (!item) return null;
   return (
-    <article
-      data-active={active}
-      ref={card}
-      className="group relative h-[300px] w-[16.6667%] min-w-0 overflow-hidden transition-all duration-[600ms] hover:w-[500px] data-[active=true]:w-[500px] max-md:w-1/4 max-md:[&:nth-child(n+5)]:hidden"
-    >
-      {image && (
-        <img
-          src={tmdb(image, "w500")}
-          alt={title}
-          decoding="async"
-          loading={index < 3 ? "eager" : "lazy"}
-          fetchPriority={index === 0 ? "high" : "auto"}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+    <section ref={box} aria-label="Destaques" aria-roledescription="carrossel" className="relative -mt-16 h-[78vh] max-h-[680px] min-h-[460px] overflow-hidden">
+      {items.map((it, i) => (
+        <Slide key={it.id} item={it} active={i === index} eager={i === 0} />
+      ))}
+      {count > 1 && (
+        <>
+          <button type="button" aria-label="Destaque anterior" onClick={() => go(-1)} className="absolute left-3 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white ring-1 ring-white/20 backdrop-blur hover:bg-[var(--ba)] md:flex">
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button type="button" aria-label="Próximo destaque" onClick={() => go(1)} className="absolute right-3 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white ring-1 ring-white/20 backdrop-blur hover:bg-[var(--ba)] md:flex">
+            <ChevronRight className="h-5 w-5" />
+          </button>
+          <div className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 gap-2 md:left-auto md:right-8 md:translate-x-0">
+            {items.map((it, i) => (
+              <button
+                key={it.id}
+                type="button"
+                aria-label={`Destaque ${i + 1}: ${titleOf(it.titles)}`}
+                aria-current={i === index}
+                onClick={() => setIndex(i)}
+                className={`h-1.5 rounded-full transition-all ${i === index ? "w-8 bg-[var(--ba)]" : "w-3 bg-white/40 hover:bg-white/70"}`}
+              />
+            ))}
+          </div>
+        </>
       )}
-      <div className="pointer-events-none absolute inset-0 z-[1] bg-black/40" />
-      {/* Toque no celular: mostra o painel (no computador o painel aparece no hover). */}
-      <button
-        type="button"
-        aria-label={`Ver detalhes de ${title}`}
-        aria-expanded={active}
-        className="absolute inset-0 z-[2] h-full w-full cursor-default"
-        onPointerDown={(e) => {
-          byTouch.current = e.pointerType !== "mouse";
-        }}
-        onClick={(e) => {
-          if (byTouch.current || e.detail === 0) onTap();
-        }}
-      />
-      <div className={`pointer-events-none absolute top-0 z-[3] h-full w-full bg-[linear-gradient(0deg,rgba(11,11,14,0.9)_0,rgba(11,11,14,0.8)_22%,rgba(7,6,10,0.7)_58%,rgba(7,6,10,0.65)_100%)] transition-[left] duration-[600ms] -left-[1000px] ${open}`} />
-      <div className={`pointer-events-none absolute top-0 z-[4] h-full w-full pl-5 pt-[15px] transition-[left] duration-[600ms] -left-[1000px] ${open}`}>
-        <p className="flex items-center gap-1 pb-1 text-[11.2px]">
-          <Clock className="h-3 w-3" /> {runtimeText(item.runtime ?? hero?.runtime)}
-        </p>
-        <div className="flex flex-wrap gap-1">
-          {genres.slice(0, 4).map((g) => (
-            <span key={g} className="inline-block rounded-[25px] border border-white/60 px-[9px] text-[11.2px] font-light text-white/90">{g}</span>
-          ))}
-        </div>
-        <h3 className="w-4/5 truncate py-5 text-[19.2px] font-light">{title}</h3>
-        {synopsis && (
-          <p className="line-clamp-6 max-w-[70%] text-[12.8px] leading-[19.2px] text-[#e0dede] max-sm:line-clamp-4">{synopsis}</p>
-        )}
-        <div className="pt-[25px]">
-          <Link
-            to="/anime/$id"
-            params={{ id: item.id }}
-            tabIndex={active ? 0 : undefined}
-            className="pointer-events-auto inline-block rounded-[25px] bg-[var(--ba)] px-[19px] py-2 text-[12.8px] font-semibold uppercase tracking-[1px] text-white shadow-[0_0_30px_0_var(--ba-glow)] transition-shadow duration-[600ms] hover:shadow-[0_0_38px_0_var(--ba-glow)] max-sm:px-[13px] max-sm:py-[7px] max-sm:text-[11.2px]"
-          >
-            Assistir
-          </Link>
-        </div>
-      </div>
-    </article>
+    </section>
   );
 }
 
-// Destaques: 6 capas de ponta a ponta (4 no celular). Tocar fora fecha o painel aberto.
-export function HeroStrip({ items }: { items: AnimeItem[] }) {
-  const [active, setActive] = useState<string | null>(null);
-  const strip = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (!active) return;
-    const away = (e: PointerEvent) => {
-      if (e.target instanceof Node && strip.current?.contains(e.target)) return;
-      setActive(null);
-    };
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
-  }, [active]);
+function Slide({ item, active, eager }: { item: AnimeItem; active: boolean; eager: boolean }) {
+  const navigate = useNavigate();
+  const { lib, loggedIn, update } = useLibrary();
+  // Sinopse e gêneros que não vieram na Home: busca só para o destaque que está na tela.
+  const needDetail = active && (!item.synopsis || !item.genres?.length || !item.backdrop_src);
+  const { data } = useQuery({ ...animeQuery(item.id), enabled: needDetail });
+  const hero = data?.hero;
+  const title = titleOf(item.titles);
+  const image = item.backdrop_src ?? hero?.backdrop_src ?? item.poster_src;
+  const genres = (item.genres?.length ? item.genres : hero?.genres) ?? [];
+  const synopsis = item.synopsis ?? hero?.synopsis;
+  const path = animePath(item.id);
+  const fav = isFavorite(lib, path);
+  const audio = audioShort(item.audio ?? hero?.audio);
+  const year = yearOf(item.published_at ?? hero?.published_at);
+  const favorite = () => {
+    if (!loggedIn) {
+      toast.info("Entre na sua conta para salvar na sua lista.");
+      void navigate({ to: "/login" });
+      return;
+    }
+    update((l) => toggleFavorite(l, { path, title, image: item.poster_src ?? hero?.poster_src ?? "" }));
+  };
   return (
-    <section ref={strip} aria-label="Destaques" className="flex overflow-hidden">
-      {items.slice(0, 6).map((it, i) => (
-        <HeroCard key={it.id} item={it} index={i} active={active === it.id} onTap={() => setActive(it.id)} />
-      ))}
-    </section>
+    <div aria-hidden={!active} className={`absolute inset-0 transition-opacity duration-700 ${active ? "z-10 opacity-100" : "pointer-events-none opacity-0"}`}>
+      {image && (
+        <img
+          src={tmdb(image, "w1280")}
+          alt=""
+          decoding="async"
+          loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : "auto"}
+          className="absolute inset-0 h-full w-full object-cover object-[50%_20%]"
+        />
+      )}
+      <div className="absolute inset-0 bg-linear-to-r from-[var(--page)] via-[var(--page)]/70 to-transparent" />
+      <div className="absolute inset-0 bg-linear-to-t from-[var(--page)] via-transparent to-black/50" />
+      <div className="relative mx-auto flex h-full max-w-[1280px] items-end px-4 pb-20 sm:px-6 md:items-center md:pb-0 xl:px-8">
+        <div className="max-w-[560px] pt-16">
+          <p className="mb-3 flex flex-wrap items-center gap-2 text-[13px] text-white/80">
+            {year && <span>{year}</span>}
+            {audio && <span className="rounded bg-white/15 px-1.5 py-0.5 text-[11.5px] font-semibold">{audio}</span>}
+            {genres.slice(0, 3).map((g) => (
+              <span key={g} className="before:mr-2 before:content-['•']">{g}</span>
+            ))}
+          </p>
+          <h2 className="text-[30px] font-extrabold leading-[1.1] tracking-tight text-white drop-shadow-lg sm:text-[42px]">{title}</h2>
+          {synopsis && <p className="mt-4 line-clamp-3 text-[15px] leading-6 text-white/80 max-sm:line-clamp-2">{synopsis}</p>}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              to="/anime/$id"
+              params={{ id: item.id }}
+              tabIndex={active ? 0 : -1}
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--ba)] px-6 text-[15px] font-semibold text-white shadow-[0_0_30px_var(--ba-glow)] transition hover:bg-[var(--ba-hover)]"
+            >
+              <Play className="h-4 w-4 fill-current" /> Assistir
+            </Link>
+            <button
+              type="button"
+              tabIndex={active ? 0 : -1}
+              onClick={favorite}
+              aria-pressed={fav}
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-white/15 px-5 text-[15px] font-semibold text-white ring-1 ring-white/20 backdrop-blur transition hover:bg-white/25"
+            >
+              <Heart className={`h-4 w-4 ${fav ? "fill-red-400 text-red-400" : ""}`} /> {fav ? "Na sua lista" : "Minha lista"}
+            </button>
+            <Link
+              to="/anime/$id"
+              params={{ id: item.id }}
+              tabIndex={active ? 0 : -1}
+              aria-label={`Detalhes de ${title}`}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/20 backdrop-blur transition hover:bg-white/25"
+            >
+              <Info className="h-5 w-5" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

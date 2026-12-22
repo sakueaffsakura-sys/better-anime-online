@@ -46,10 +46,10 @@ function NewPasswordPage() {
       {ready && !session ? (
         <p className="text-center text-sm text-muted-foreground">Link inválido ou expirado. Peça um novo em "Esqueceu sua senha?".</p>
       ) : (
-        <form onSubmit={(e) => void submit(e)} className="flex w-full flex-col gap-4 md:w-1/2">
+        <form onSubmit={(e) => void submit(e)} className="flex w-full flex-col gap-4">
           <label className="relative block w-full">
-            <Lock className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />
-            <input type="password" required autoComplete="new-password" placeholder="Nova senha" value={password} onChange={(e) => setPassword(e.target.value)} className={`${authInput} pl-9`} />
+            <Lock className="pointer-events-none absolute left-3.5 top-4 h-4 w-4 text-white/50" />
+            <input type="password" required autoComplete="new-password" placeholder="Nova senha" value={password} onChange={(e) => setPassword(e.target.value)} className={`${authInput} pl-10`} />
           </label>
           <button disabled={busy} className={authButton}>{busy ? "Salvando..." : "Salvar"}</button>
         </form>

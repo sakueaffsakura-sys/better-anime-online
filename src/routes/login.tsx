@@ -36,8 +36,17 @@ function LoginPage() {
       toast.error(translateAuthError(error.message));
       return;
     }
+    // Ao entrar, sempre pergunta quem vai assistir.
+    const { data } = await supabase().auth.getUser();
+    if (data.user) {
+      try {
+        window.sessionStorage.removeItem(`ba_profile_chosen:${data.user.id}`);
+      } catch {
+        // Sem armazenamento: o seletor de perfis abre de qualquer jeito na próxima aba.
+      }
+    }
     toast.success("Bem-vindo de volta!");
-    await navigate({ to: "/perfil" });
+    await navigate({ to: "/" });
   };
 
   const forgot = async () => {
@@ -54,26 +63,26 @@ function LoginPage() {
 
   return (
     <AuthLayout
-      title="Fazer Login"
+      title="Entrar"
       side={{ title: "Não possui uma conta?", text: "Cadastre-se agora!", to: "/registrar", action: "Cadastrar" }}
     >
-      <form onSubmit={(e) => void submit(e)} className="flex w-1/2 flex-col gap-4 max-[800px]:w-3/4">
+      <form onSubmit={(e) => void submit(e)} className="flex w-full flex-col gap-4">
         <label className="relative block w-full">
-          <Mail className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />
-          <input type="email" required autoComplete="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} className={`${authInput} pl-9`} />
+          <Mail className="pointer-events-none absolute left-3.5 top-4 h-4 w-4 text-white/50" />
+          <input type="email" required autoComplete="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} className={`${authInput} pl-10`} />
         </label>
         <label className="relative block w-full">
-          <Lock className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />
-          <input type="password" required autoComplete="current-password" placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} className={`${authInput} pl-9`} />
+          <Lock className="pointer-events-none absolute left-3.5 top-4 h-4 w-4 text-white/50" />
+          <input type="password" required autoComplete="current-password" placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} className={`${authInput} pl-10`} />
         </label>
         <label className="flex items-center gap-2 text-[15px] font-normal text-white">
           <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="h-3.5 w-3.5" />
           Lembrar de mim
         </label>
-        <button type="button" onClick={() => void forgot()} className="mb-[25px] self-center text-[14.4px] text-white/70 transition-colors duration-[600ms] hover:text-white">
+        <button type="button" onClick={() => void forgot()} className="self-end text-[14px] text-[var(--ba-text)] hover:underline">
           Esqueceu sua senha?
         </button>
-        <button disabled={busy} className={authButton}>{busy ? "Entrando..." : "Login"}</button>
+        <button disabled={busy} className={authButton}>{busy ? "Entrando..." : "Entrar"}</button>
       </form>
     </AuthLayout>
   );

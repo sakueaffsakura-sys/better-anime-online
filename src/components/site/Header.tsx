@@ -1,30 +1,54 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, Search, User } from "lucide-react";
-import { useState } from "react";
+import { Dices, Heart, LogIn, LogOut, Menu, Search, Smartphone, UserCog, Users, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { listQuery, PLAY_STORE } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useProfiles } from "@/lib/profiles";
 import { safeLink, useSiteConfig } from "@/lib/siteConfig";
 import { supabase } from "@/lib/supabase";
 import { Logo } from "./Logo";
 import { SearchBox } from "./SearchBox";
+import { ProfileAvatar } from "./ProfileAvatar";
 
-const navLink = "p-2 text-base text-white/50 transition-colors hover:text-white/75";
+const NAV = [
+  { to: "/", label: "Início", exact: true },
+  { to: "/animes", label: "Animes", exact: false },
+  { to: "/filmes", label: "Filmes", exact: false },
+  { to: "/lancamentos", label: "Lançamentos", exact: false },
+] as const;
 
+const navLink = "rounded-full px-3 py-1.5 text-[14.5px] font-medium text-white/70 transition-colors hover:text-white";
+const roundBtn = "flex h-10 w-10 items-center justify-center rounded-full text-white/85 transition hover:bg-white/10 hover:text-white";
+
+// Cabeçalho fixo: transparente em cima do destaque e escuro com desfoque ao rolar a página.
 export function Header() {
   const { session } = useAuth();
+  const { current, openPicker } = useProfiles();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [solid, setSolid] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const discord = safeLink(useSiteConfig()?.link_discord ?? "");
+
+  useEffect(() => {
+    const onScroll = () => setSolid(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  useEffect(() => setMobileOpen(false), [pathname]);
 
   const random = async () => {
     try {
@@ -36,120 +60,85 @@ export function Header() {
     }
   };
 
-  const close = () => setMobileOpen(false);
-  const discord = safeLink(useSiteConfig()?.link_discord ?? "");
+  const logout = async () => {
+    await supabase().auth.signOut();
+    toast.success("Você saiu da conta.");
+    await navigate({ to: "/" });
+  };
 
+  const opaque = solid || mobileOpen || pathname !== "/";
   return (
-    <header className="relative z-40">
-      {/* Celular/tablet (< 992px), como o clássico: botão ☰ com borda e logo na 1ª linha, busca/dado/conta na 2ª;
-          o menu abre empurrando o conteúdo para baixo. */}
-      <div className="mx-auto flex max-w-[1140px] flex-wrap items-center px-[31px] py-8 lg:h-[146px] lg:flex-nowrap lg:px-4 lg:py-0">
-        <button
-          className="flex h-10 w-14 items-center justify-center rounded-[4px] border border-white/10 lg:hidden"
-          aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}
-          aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen((v) => !v)}
-        >
-          <svg viewBox="0 0 30 30" className="h-[30px] w-[30px]" aria-hidden="true">
-            <path stroke="rgba(255,255,255,0.5)" strokeLinecap="round" strokeMiterlimit="10" strokeWidth="2" d="M4 7h22M4 15h22M4 23h22" />
-          </svg>
+    <header
+      className={`sticky top-0 z-40 transition-colors duration-300 ${opaque ? "border-b border-white/5 bg-[var(--page)]/90 backdrop-blur-xl" : "bg-linear-to-b from-black/70 to-transparent"}`}
+    >
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-2 px-4 sm:px-6 xl:px-8">
+        <button className={`${roundBtn} lg:hidden`} aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={mobileOpen} onClick={() => setMobileOpen((v) => !v)}>
+          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
-        {mobileOpen && <MobileMenu discord={discord} onClose={close} />}
-        <div className={`py-[5px] pr-5 lg:p-0 ${mobileOpen ? "" : "max-lg:ml-[73px]"}`}>
-          <Logo />
-        </div>
-        <nav className="ml-9 hidden items-center lg:flex" aria-label="Navegação do site">
-          <Link to="/" className={navLink} activeProps={{ className: "!text-white" }} activeOptions={{ exact: true }}>
-            Home
-          </Link>
-          <DropdownMenu>
-            <DropdownMenuTrigger className={`${navLink} flex items-center gap-1 outline-hidden`}>
-              Lista <ChevronDown className="h-3.5 w-3.5" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="min-w-40 bg-[#1b1c26]">
-              <DropdownMenuItem asChild><Link to="/animes">Animes</Link></DropdownMenuItem>
-              <DropdownMenuItem asChild><Link to="/filmes">Filmes</Link></DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild><Link to="/todos">Todos</Link></DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+        <Logo />
+        <nav className="ml-6 hidden items-center gap-1 lg:flex" aria-label="Navegação do site">
+          {NAV.map((n) => (
+            <Link key={n.to} to={n.to} className={navLink} activeProps={{ className: "!text-white bg-white/10" }} activeOptions={{ exact: n.exact }}>
+              {n.label}
+            </Link>
+          ))}
           <a href={PLAY_STORE} target="_blank" rel="noreferrer" className={navLink}>Aplicativo</a>
-          {discord && (
-            <a href={discord} target="_blank" rel="noreferrer" className={`${navLink} flex items-center gap-1`}>
-              <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true"><path d="M20 4.5A17 17 0 0 0 15.8 3l-.5 1a15.6 15.6 0 0 0-6.6 0l-.5-1A17 17 0 0 0 4 4.5C1.4 8.4.7 12.2 1 16a17 17 0 0 0 5.2 2.6l1.1-1.8c-.6-.2-1.2-.5-1.8-.9l.4-.3a12.3 12.3 0 0 0 12.2 0l.4.3c-.6.4-1.2.7-1.8.9l1.1 1.8A17 17 0 0 0 23 16c.4-4.4-.7-8.2-3-11.5ZM8.5 13.6c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.9 2.2-1.9 2.2Zm7 0c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Z" /></svg>
-              Discord
-            </a>
-          )}
-          <Link to="/contato" className={navLink}>Contato</Link>
         </nav>
-        <div className="flex items-center max-lg:basis-full lg:ml-auto">
-          {/* Busca como o clássico: bolinha de 40px que abre um campo de 250px no próprio cabeçalho. */}
-          <div className={`relative mr-2.5 h-10 transition-all duration-1000 ${searchOpen ? "w-[250px] max-md:w-[180px]" : "w-10"}`}>
+        <div className="ml-auto flex items-center gap-1">
+          <div className={`transition-all duration-300 ${searchOpen ? "w-[220px] sm:w-[280px]" : "w-10"}`}>
             {searchOpen ? (
               <SearchBox autoFocus header onDone={() => setSearchOpen(false)} />
             ) : (
-              <button
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-[rgba(28,27,35,0.6)] text-white"
-                aria-label="Pesquisar"
-                onClick={() => setSearchOpen(true)}
-              >
-                <Search className="h-[19px] w-[19px]" strokeWidth={3.2} />
+              <button className={roundBtn} aria-label="Pesquisar" onClick={() => setSearchOpen(true)}>
+                <Search className="h-5 w-5" />
               </button>
             )}
           </div>
-          <button className="mr-4 flex h-10 w-10 items-center justify-center rounded-full bg-[rgba(28,27,35,0.6)] text-white" aria-label="Anime aleatório" title="Anime Aleatório" onClick={() => void random()}>
-            <svg viewBox="0 0 640 512" className="h-[22px] w-[22px] fill-current" aria-hidden="true">
-              <path d="M592 192H473.26c12.69 29.59 7.12 65.2-17 89.32L320 417.58V464c0 26.51 21.49 48 48 48h224c26.51 0 48-21.49 48-48V240c0-26.51-21.49-48-48-48zM480 376c-13.25 0-24-10.75-24-24 0-13.26 10.75-24 24-24s24 10.74 24 24c0 13.25-10.75 24-24 24zm-46.37-186.7L258.7 14.37c-19.16-19.16-50.23-19.16-69.39 0L14.37 189.3c-19.16 19.16-19.16 50.23 0 69.39L189.3 433.63c19.16 19.16 50.23 19.16 69.39 0L433.63 258.7c19.16-19.17 19.16-50.24 0-69.4zM96 248c-13.25 0-24-10.75-24-24 0-13.26 10.75-24 24-24s24 10.74 24 24c0 13.25-10.75 24-24 24zm128 128c-13.25 0-24-10.75-24-24 0-13.26 10.75-24 24-24s24 10.74 24 24c0 13.25-10.75 24-24 24zm0-128c-13.25 0-24-10.75-24-24 0-13.26 10.75-24 24-24s24 10.74 24 24c0 13.25-10.75 24-24 24zm0-128c-13.25 0-24-10.75-24-24 0-13.26 10.75-24 24-24s24 10.74 24 24c0 13.25-10.75 24-24 24zm128 128c-13.25 0-24-10.75-24-24 0-13.26 10.75-24 24-24s24 10.74 24 24c0 13.25-10.75 24-24 24z" />
-            </svg>
+          <button className={`${roundBtn} max-sm:hidden`} aria-label="Anime aleatório" title="Anime aleatório" onClick={() => void random()}>
+            <Dices className="h-5 w-5" />
           </button>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white text-white outline-hidden"
-              aria-label="Conta"
-            >
-              <User className="h-4 w-4 fill-current" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-40 bg-[#1b1c26]">
-              {session ? (
-                <>
-                  <DropdownMenuItem asChild><Link to="/perfil">Perfil</Link></DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => void supabase().auth.signOut()}>Sair</DropdownMenuItem>
-                </>
-              ) : (
-                <>
-                  <DropdownMenuItem asChild><Link to="/login">Login</Link></DropdownMenuItem>
-                  <DropdownMenuItem asChild><Link to="/registrar">Registrar</Link></DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {session ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger aria-label="Perfil e conta" className="ml-1 rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-[var(--ba)]">
+                <ProfileAvatar url={current?.avatar_url ?? ""} size={36} ring={1} />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-56 border-[var(--line)] bg-[var(--surface-2)] text-white">
+                <DropdownMenuLabel className="flex items-center gap-2.5 py-2">
+                  <ProfileAvatar url={current?.avatar_url ?? ""} size={34} ring={0} />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold">{current?.name || "Perfil"}</span>
+                    <span className="block truncate text-xs font-normal text-[var(--dim)]">{session.user.email}</span>
+                  </span>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator className="bg-[var(--line)]" />
+                <DropdownMenuItem asChild><Link to="/perfil"><Heart className="h-4 w-4" /> Minha lista</Link></DropdownMenuItem>
+                <DropdownMenuItem onSelect={openPicker}><Users className="h-4 w-4" /> Trocar perfil</DropdownMenuItem>
+                <DropdownMenuItem asChild><Link to="/perfil" hash="conta"><UserCog className="h-4 w-4" /> Conta</Link></DropdownMenuItem>
+                <DropdownMenuSeparator className="bg-[var(--line)]" />
+                <DropdownMenuItem onSelect={() => void logout()} className="text-red-300 focus:text-red-200"><LogOut className="h-4 w-4" /> Sair da conta</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Link to="/login" className="ml-1 inline-flex h-9 items-center gap-2 rounded-full bg-[var(--ba)] px-4 text-sm font-semibold text-white transition hover:bg-[var(--ba-hover)]">
+              <LogIn className="h-4 w-4" /> Entrar
+            </Link>
+          )}
         </div>
       </div>
-    </header>
-  );
-}
-
-// Menu do celular como o do clássico: lista à esquerda, links 40px (padding 8px 0), "Lista" abre os subitens.
-function MobileMenu({ discord, onClose }: { discord: string; onClose: () => void }) {
-  const [listOpen, setListOpen] = useState(false);
-  const item = "block py-2 text-base text-white/50 hover:text-white/75";
-  const sub = "block px-6 py-1 text-base text-white hover:bg-white/5";
-  return (
-    <nav className="basis-full lg:hidden" aria-label="Menu">
-      <Link to="/" className={item} activeProps={{ className: "!text-white" }} activeOptions={{ exact: true }} onClick={onClose}>Home</Link>
-      <button type="button" className={`${item} flex items-center gap-1`} aria-expanded={listOpen} onClick={() => setListOpen((v) => !v)}>
-        Lista <ChevronDown className={`h-3.5 w-3.5 transition-transform ${listOpen ? "rotate-180" : ""}`} />
-      </button>
-      {listOpen && (
-        <div className="mb-2 rounded-[4px] bg-[#1b1c26] py-2">
-          <Link to="/animes" className={sub} onClick={onClose}>Animes</Link>
-          <Link to="/filmes" className={sub} onClick={onClose}>Filmes</Link>
-          <Link to="/todos" className={sub} onClick={onClose}>Todos</Link>
-        </div>
+      {mobileOpen && (
+        <nav className="border-t border-white/5 bg-[var(--page)] px-4 pb-4 pt-2 lg:hidden" aria-label="Menu">
+          {NAV.map((n) => (
+            <Link key={n.to} to={n.to} className="block rounded-lg px-3 py-2.5 text-base text-white/80 hover:bg-white/5" activeProps={{ className: "!text-white bg-white/10" }} activeOptions={{ exact: n.exact }}>
+              {n.label}
+            </Link>
+          ))}
+          <Link to="/todos" className="block rounded-lg px-3 py-2.5 text-base text-white/80 hover:bg-white/5">Todos</Link>
+          <a href={PLAY_STORE} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-base text-white/80 hover:bg-white/5"><Smartphone className="h-4 w-4" /> Aplicativo</a>
+          {discord && <a href={discord} target="_blank" rel="noreferrer" className="block rounded-lg px-3 py-2.5 text-base text-white/80 hover:bg-white/5">Discord</a>}
+          <button type="button" onClick={() => void random()} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-base text-white/80 hover:bg-white/5"><Dices className="h-4 w-4" /> Anime aleatório</button>
+          <Link to="/contato" className="block rounded-lg px-3 py-2.5 text-base text-white/80 hover:bg-white/5">Contato</Link>
+        </nav>
       )}
-      <a href={PLAY_STORE} target="_blank" rel="noreferrer" className={item} onClick={onClose}>Aplicativo</a>
-      {discord && <a href={discord} target="_blank" rel="noreferrer" className={item} onClick={onClose}>Discord</a>}
-      <Link to="/contato" className={item} onClick={onClose}>Contato</Link>
-    </nav>
+    </header>
   );
 }

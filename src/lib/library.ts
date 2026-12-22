@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { supabase } from "./supabase";
 import { useAuth } from "./auth";
+import { useProfiles } from "./profiles";
 
 // Mesmo formato que o app Android grava em user_library.data:
 // favorites/completed: [{path,title,image}], history: [{ref,season,episode,...}] (mais recente primeiro),
@@ -40,12 +41,12 @@ const EMPTY: Library = { favorites: [], completed: [], history: [], watched: {} 
 export const animePath = (animeId: string) => `/anime/${animeId}`;
 const watchedKey = (path: string, season: number) => (season <= 1 ? path : `${path}:season:${season}`);
 
-async function readLibrary(userId: string): Promise<Library> {
-  const { data, error } = await supabase()
-    .from("user_library")
-    .select("data")
-    .eq("user_id", userId)
-    .maybeSingle();
+// Perfil principal (id = conta): user_library, como o app sempre gravou. Outros perfis: profile_library.
+async function readLibrary(userId: string, profileId: string): Promise<Library> {
+  const main = profileId === userId;
+  const { data, error } = main
+    ? await supabase().from("user_library").select("data").eq("user_id", userId).maybeSingle()
+    : await supabase().from("profile_library").select("data").eq("profile_id", profileId).maybeSingle();
   if (error) throw error;
   const parsed = LibrarySchema.safeParse(data?.data ?? {});
   return parsed.success ? parsed.data : EMPTY;
@@ -77,6 +78,16 @@ export function setWatched(lib: Library, path: string, season: number, episodes:
   return { watched: sorted.length > 0 ? { ...others, [key]: sorted } : others };
 }
 
+export function isCompleted(lib: Library, path: string) {
+  return lib.completed.some((f) => f.path === path);
+}
+
+export function toggleCompleted(lib: Library, ref: Ref): Partial<Library> {
+  return isCompleted(lib, ref.path)
+    ? { completed: lib.completed.filter((f) => f.path !== ref.path) }
+    : { completed: [ref, ...lib.completed] };
+}
+
 export function recordHistory(lib: Library, item: HistoryItem): Partial<Library> {
   const rest = lib.history.filter((h) => h.ref.path !== item.ref.path);
   return { history: [item, ...rest].slice(0, 100) };
@@ -84,26 +95,32 @@ export function recordHistory(lib: Library, item: HistoryItem): Partial<Library>
 
 export function useLibrary() {
   const { session } = useAuth();
+  const { libraryId } = useProfiles();
   const userId = session?.user.id;
+  const profileId = libraryId ?? userId ?? "";
   const qc = useQueryClient();
   const query = useQuery({
-    queryKey: ["library", userId],
-    queryFn: () => readLibrary(userId ?? ""),
-    enabled: !!userId,
+    queryKey: ["library", userId, profileId],
+    queryFn: () => readLibrary(userId ?? "", profileId),
+    enabled: !!userId && !!profileId,
   });
   const mutation = useMutation({
     // Sempre relê a linha gravada e mescla, para não apagar o que o app Android salvou.
     mutationFn: async (update: (lib: Library) => Partial<Library>) => {
       if (!userId) throw new Error("Faça login para salvar");
-      const current = await readLibrary(userId);
+      const current = await readLibrary(userId, profileId);
       const next: Library = { ...current, ...update(current) };
-      const { error } = await supabase()
-        .from("user_library")
-        .upsert({ user_id: userId, data: next, updated_at: new Date().toISOString() });
+      const updated_at = new Date().toISOString();
+      const { error } =
+        profileId === userId
+          ? await supabase().from("user_library").upsert({ user_id: userId, data: next, updated_at })
+          : await supabase()
+              .from("profile_library")
+              .upsert({ profile_id: profileId, user_id: userId, data: next, updated_at }, { onConflict: "profile_id" });
       if (error) throw error;
       return next;
     },
-    onSuccess: (next) => qc.setQueryData(["library", userId], next),
+    onSuccess: (next) => qc.setQueryData(["library", userId, profileId], next),
   });
   return {
     lib: query.data ?? EMPTY,

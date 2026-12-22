@@ -53,48 +53,46 @@ export function Catalog({
   const items = (data?.data ?? []).filter((it) => !search.year || yearOf(it.published_at) === search.year);
   const genres = (list.data?.meta.genres ?? []).map((g) => ({ value: g, label: g }));
 
+  const heading = kind === "filmes" ? "Filmes" : kind === "todos" ? "Animes e filmes" : "Animes";
   return (
-    <div className="mx-auto max-w-[1140px] px-4 xl:px-0 pb-10">
-      <h1 className="mb-12 mt-1 text-center text-[32px] font-medium leading-[38.4px]">
-        Assistir {kind === "filmes" ? "Filmes" : "Animes"} Online
-      </h1>
-      <div className="relative">
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && filter()}
-          placeholder="Pesquise por titulo..."
-          aria-label="Pesquise por título"
-          className="h-9 w-full rounded-[4px] bg-[#282730] py-[9px] pl-[13px] pr-10 text-base text-white outline-hidden placeholder:text-white/50"
-        />
-        <button onClick={filter} aria-label="Pesquisar" className="absolute right-0 top-0 pr-[11px] pt-[9px] text-white">
-          <Search className="h-[18px] w-[18px]" strokeWidth={3} />
+    <div className="mx-auto max-w-[1280px] px-4 pb-10 pt-8 sm:px-6 xl:px-8">
+      <h1 className="text-[28px] font-extrabold tracking-tight sm:text-[34px]">{heading}</h1>
+      <p className="mt-1 text-[14px] text-[var(--dim)]">Legendados e dublados, com episódios novos toda semana.</p>
+      <div className="mt-6 flex flex-wrap gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3">
+        <div className="relative min-w-[220px] flex-[2_1_260px]">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && filter()}
+            placeholder="Pesquise por título..."
+            aria-label="Pesquise por título"
+            className="h-10 w-full rounded-full bg-[var(--surface-2)] pl-10 pr-4 text-[15px] text-white outline-hidden ring-1 ring-[var(--line)] placeholder:text-white/45 focus:ring-[var(--ba)]"
+          />
+        </div>
+        <div className="min-w-[130px] flex-[1_1_140px]"><Picker placeholder="Gêneros" options={genres} value={genre} onChange={setGenre} /></div>
+        <div className="min-w-[110px] flex-[1_1_120px]"><Picker placeholder="Ano" options={YEARS} value={year} onChange={setYear} /></div>
+        <div className="min-w-[120px] flex-[1_1_130px]"><Picker placeholder="Idioma" options={LANGS} value={lang} onChange={setLang} searchable={false} /></div>
+        <button onClick={filter} className="h-10 flex-[0_0_auto] rounded-full bg-[var(--ba)] px-6 text-[15px] font-semibold text-white transition hover:bg-[var(--ba-hover)]">
+          Filtrar
         </button>
       </div>
-      <div className="mb-5 mt-2.5 flex flex-wrap">
-        <div className="mb-[5px] w-1/2 pr-[9px] max-md:even:pr-0 md:w-1/4 lg:w-[14.2857%]"><Picker placeholder="Gêneros" options={genres} value={genre} onChange={setGenre} /></div>
-        <div className="mb-[5px] w-1/2 pr-[9px] max-md:even:pr-0 md:w-1/4 lg:w-[14.2857%]"><Picker placeholder="Ano" options={YEARS} value={year} onChange={setYear} /></div>
-        <div className="mb-[5px] w-1/2 pr-[9px] max-md:even:pr-0 md:w-1/4 lg:w-[14.2857%]"><Picker placeholder="Idioma" options={LANGS} value={lang} onChange={setLang} /></div>
-        <div className="mb-[5px] w-1/2 pr-[9px] max-md:even:pr-0 md:w-1/4 lg:w-[14.2857%]">
-          <button onClick={filter} className="h-9 w-full rounded-[4px] bg-[var(--ba-btn)] px-3 py-1.5 text-base text-white hover:bg-[var(--ba-btn-hover)]">
-            Filtrar
-          </button>
-        </div>
+      <div className="mt-8">
+        {error ? (
+          <p className="py-16 text-center text-[var(--dim)]">{error.message}</p>
+        ) : isLoading || !data ? (
+          <GridSkeleton />
+        ) : (
+          <>
+            {items.length === 0 && search.year ? (
+              <p className="py-16 text-center text-[var(--dim)]">Nenhum título de {search.year} nesta página. Tente a próxima página.</p>
+            ) : (
+              <PosterGrid items={items} />
+            )}
+            <Pager page={search.page} last={data.meta.last_page} onPage={(page) => onSearch({ ...search, page })} />
+          </>
+        )}
       </div>
-      {error ? (
-        <p className="py-16 text-center text-muted-foreground">{error.message}</p>
-      ) : isLoading || !data ? (
-        <GridSkeleton />
-      ) : (
-        <>
-          {items.length === 0 && search.year ? (
-            <p className="py-16 text-center text-muted-foreground">Nenhum título de {search.year} nesta página. Tente a próxima página.</p>
-          ) : (
-            <PosterGrid items={items} />
-          )}
-          <Pager page={search.page} last={data.meta.last_page} onPage={(page) => onSearch({ ...search, page })} />
-        </>
-      )}
     </div>
   );
 }

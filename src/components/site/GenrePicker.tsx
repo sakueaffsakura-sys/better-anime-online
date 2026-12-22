@@ -22,13 +22,13 @@ export function Picker({
   const current = options.find((o) => o.value === value);
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger className="flex h-9 w-full items-center justify-between rounded-[4px] bg-[#282730] px-3 py-1.5 text-left text-base text-white outline-hidden">
+      <PopoverTrigger className="flex h-10 w-full items-center justify-between rounded-full bg-[var(--surface-2)] px-4 text-left text-[15px] text-white outline-hidden ring-1 ring-[var(--line)] focus-visible:ring-[var(--ba)]">
         <span className="truncate">{current && value ? current.label : placeholder}</span>
         <span aria-hidden="true" className="ml-2 h-0 w-0 border-x-4 border-t-4 border-x-transparent border-t-white" />
       </PopoverTrigger>
-      <PopoverContent align="start" className="max-h-[60vh] w-[var(--radix-popover-trigger-width)] min-w-40 border-0 bg-[#282730] p-2 text-white">
+      <PopoverContent align="start" className="max-h-[60vh] w-[var(--radix-popover-trigger-width)] min-w-44 rounded-xl border-[var(--line)] bg-[var(--surface-2)] p-2 text-white">
         <Command className="bg-transparent text-white">
-          {searchable && <CommandInput placeholder="" className="h-9 rounded-[4px] bg-[#403f49] text-white" />}
+          {searchable && <CommandInput placeholder="" className="h-9 rounded-lg bg-white/5 text-white" />}
           <CommandList className="mt-1 max-h-60">
             <CommandEmpty>Nada encontrado.</CommandEmpty>
             <CommandItem
@@ -37,7 +37,7 @@ export function Picker({
                 onChange("");
                 setOpen(false);
               }}
-              className="text-base text-white data-[selected=true]:bg-[#403f49] data-[selected=true]:text-white"
+              className="text-base text-white data-[selected=true]:bg-white/10 data-[selected=true]:text-white"
             >
               Todos
             </CommandItem>
@@ -49,7 +49,7 @@ export function Picker({
                   onChange(o.value);
                   setOpen(false);
                 }}
-                className={`text-base data-[selected=true]:bg-[#403f49] data-[selected=true]:text-white ${o.value === value ? "bg-white !text-black" : "text-white"}`}
+                className={`text-base data-[selected=true]:bg-white/10 data-[selected=true]:text-white ${o.value === value ? "bg-[var(--ba)] !text-white" : "text-white"}`}
               >
                 {o.label}
               </CommandItem>
