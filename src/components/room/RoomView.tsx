@@ -4,8 +4,10 @@ import { ArrowLeft, Headphones, HeadphoneOff, LogOut, MessagesSquare, Mic, MicOf
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useAuth } from "@/lib/auth";
+import { animePath, recordHistory, setWatched, useLibrary } from "@/lib/library";
 import { onPresencePing, setPresenceRoom } from "@/lib/presence";
-import { closeRoom, expectedPosition, loadMessages, updateRoom, type Room, type RoomMessage, type RoomPatch } from "@/lib/rooms";
+import { closeRoom, expectedPosition, loadMessages, pauseRoomOnLeave, updateRoom, type Room, type RoomMessage, type RoomPatch } from "@/lib/rooms";
 import { publicUsersQuery } from "@/lib/social";
 import { useEpisodeStream } from "@/lib/useEpisodeStream";
 import { RoomChat } from "./RoomChat";
@@ -115,6 +117,51 @@ export function RoomView({ initial, uid }: { initial: Room; uid: string }) {
   }, [needsTap, unlock]);
 
   const s = useEpisodeStream(room.anime_id, room.episode_id, room.language);
+
+  // "Continuar assistindo" de quem está na sala (cada um na sua lista), como na página do episódio.
+  const { update: updateLib } = useLibrary();
+  const { session } = useAuth();
+  const path = animePath(room.anime_id);
+  const onProgress = useCallback(
+    (position: number, duration: number) => {
+      if (!s.title) return;
+      const done = duration > 0 && position / duration >= 0.9;
+      updateLib((l) => ({
+        ...recordHistory(l, {
+          ref: { path, title: s.title, image: s.poster || room.poster },
+          season: s.season,
+          episode: s.number,
+          episodeId: room.episode_id,
+          episodeTitle: s.current?.title ?? "",
+          language: s.stream?.label ?? room.language,
+          position,
+          duration,
+          time: Date.now(),
+          hidden: false,
+        }),
+        ...(done ? setWatched(l, path, s.season, [s.number], true) : {}),
+      }));
+    },
+    [updateLib, path, s.title, s.poster, s.season, s.number, s.current?.title, s.stream?.label, room.poster, room.episode_id, room.language],
+  );
+
+  // Dono saindo (outra página ou fechando a aba): a sala pausa no ponto em que ele parou.
+  const timeRef = useRef(0);
+  const leaveRef = useRef({ owner, playing: false, token: "", closed: false });
+  useEffect(() => {
+    leaveRef.current = { owner, playing: mine.playing, token: session?.access_token ?? "", closed };
+  });
+  useEffect(() => {
+    const leave = () => {
+      const l = leaveRef.current;
+      if (l.owner && l.playing && !l.closed && l.token && timeRef.current > 0) pauseRoomOnLeave(room.id, timeRef.current, l.token);
+    };
+    window.addEventListener("pagehide", leave);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      leave();
+    };
+  }, [room.id]);
   const control = useCallback(
     (patch: RoomPatch) => {
       if (!owner) return;
@@ -238,6 +285,8 @@ export function RoomView({ initial, uid }: { initial: Room; uid: string }) {
               poster={room.backdrop || s.anime.data?.hero.backdrop_src || ""}
               onControl={control}
               onStatus={setMine}
+              timeRef={timeRef}
+              onProgress={onProgress}
             />
           )}
         </section>

@@ -10,7 +10,7 @@ import { createRoom, type NewRoom } from "@/lib/rooms";
 const option = (on: boolean) => `flex flex-1 items-start gap-2.5 rounded-xl p-3 text-left ring-1 transition ${on ? "bg-[var(--ba-soft)] ring-[var(--ba-hover)]" : "bg-white/5 ring-white/10 hover:bg-white/10"}`;
 
 /** "Assistir junto": cria uma sala com este episódio e abre a sala. */
-export function WatchTogetherButton({ room }: { room: Omit<NewRoom, "is_public" | "title"> }) {
+export function WatchTogetherButton({ room, getPosition }: { room: Omit<NewRoom, "is_public" | "title" | "position">; getPosition: () => number }) {
   const { session } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -22,7 +22,7 @@ export function WatchTogetherButton({ room }: { room: Omit<NewRoom, "is_public" 
   const create = async () => {
     setBusy(true);
     try {
-      const id = await createRoom({ ...room, title: title.trim(), is_public: isPublic });
+      const id = await createRoom({ ...room, title: title.trim(), is_public: isPublic, position: Math.max(0, Math.floor(getPosition())) });
       await qc.invalidateQueries({ queryKey: ["rooms"] });
       setOpen(false);
       void navigate({ to: "/sala/$roomId", params: { roomId: id } });
@@ -47,7 +47,7 @@ export function WatchTogetherButton({ room }: { room: Omit<NewRoom, "is_public" 
           <DialogHeader>
             <DialogTitle>Criar sala para assistir junto</DialogTitle>
             <DialogDescription className="text-white/60">
-              Você controla o vídeo e todos assistem no mesmo ponto, com chat escrito e de voz. Se você sair por mais de 12 horas, a sala fecha sozinha e o chat é apagado.
+              Você controla o vídeo e todos assistem no mesmo ponto, com chat escrito e de voz. A sala começa de onde você parou neste episódio. Se você sair por mais de 12 horas, a sala fecha sozinha e o chat é apagado.
             </DialogDescription>
           </DialogHeader>
           <form

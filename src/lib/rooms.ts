@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
-import { supabase } from "./supabase";
+import { supabase, SUPABASE_KEY, SUPABASE_URL } from "./supabase";
 
 // Salas para assistir junto: o dono controla o vídeo; quem entra acompanha no mesmo ponto.
 
@@ -99,7 +99,11 @@ export async function sendMessage(roomId: string, body: string) {
   if (error) throw new Error(error.message);
 }
 
-export type NewRoom = Pick<Room, "anime_id" | "anime_title" | "poster" | "backdrop" | "episode_id" | "episode_label" | "movie" | "language" | "is_public"> & { title?: string };
+export type NewRoom = Pick<Room, "anime_id" | "anime_title" | "poster" | "backdrop" | "episode_id" | "episode_label" | "movie" | "language" | "is_public"> & {
+  title?: string;
+  /** Ponto (segundos) em que a sala começa: onde o dono estava no episódio. */
+  position?: number;
+};
 
 export async function createRoom(room: NewRoom) {
   const { data, error } = await supabase().from("watch_rooms").insert(room).select("id").single();
@@ -130,11 +134,35 @@ export function tsMs(value: string) {
   return Number.isNaN(t) ? Date.parse(value) : t;
 }
 
-/** Onde o vídeo da sala deve estar agora (segundos), pela hora do servidor. */
-export function expectedPosition(room: Pick<Room, "playing" | "position" | "state_at">, serverNow: number) {
+/**
+ * Onde o vídeo da sala deve estar agora (segundos), pela hora do servidor. Se o dono sumiu sem pausar
+ * (fechou o navegador, caiu a internet), o tempo para de contar pouco depois da última vez que ele
+ * apareceu: ao voltar, a sala continua dali, e não horas depois.
+ */
+export function expectedPosition(room: Pick<Room, "playing" | "position" | "state_at" | "owner_seen_at">, serverNow: number) {
   if (!room.playing) return room.position;
   const at = tsMs(room.state_at);
-  return room.position + (Number.isNaN(at) ? 0 : Math.max(0, (serverNow - at) / 1000));
+  if (Number.isNaN(at)) return room.position;
+  const seen = tsMs(room.owner_seen_at);
+  const until = Number.isNaN(seen) ? serverNow : Math.min(serverNow, Math.max(seen, at) + 150_000);
+  return room.position + Math.max(0, (until - at) / 1000);
+}
+
+/**
+ * Dono saindo da sala: pausa a sala no ponto em que ele parou. Usa keepalive para o pedido chegar
+ * mesmo quando a aba está fechando.
+ */
+export function pauseRoomOnLeave(id: string, position: number, accessToken: string) {
+  try {
+    void fetch(`${SUPABASE_URL}/rest/v1/watch_rooms?id=eq.${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      keepalive: true,
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ playing: false, position: Math.max(0, position) }),
+    }).catch(() => undefined);
+  } catch {
+    // Sem rede: a sala para de contar sozinha pouco depois (veja expectedPosition).
+  }
 }
 
 /** "há 5 min", "há 3 h", "há 2 dias". */

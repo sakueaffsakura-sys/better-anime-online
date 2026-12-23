@@ -219,6 +219,13 @@ function WatchPage() {
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {title && (
             <WatchTogetherButton
+              getPosition={() => {
+                // Onde o vídeo está agora; sem vídeo aberto, o ponto salvo no "Continuar assistindo".
+                const v = document.querySelector<HTMLVideoElement>("main video");
+                const at = v && v.currentTime > 1 ? v.currentTime : resume ? resume.position / 1000 : 0;
+                const dur = v && Number.isFinite(v.duration) ? v.duration : resume ? resume.duration / 1000 : 0;
+                return dur > 0 && at > dur - 30 ? 0 : at;
+              }}
               room={{
                 anime_id: animeId,
                 anime_title: title,

@@ -2,6 +2,9 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const URL = "https://rexhwwqjmblsmwfyfnwo.supabase.co";
 const KEY = "sb_publishable_cSHuHcGW0-zy9Wl4rA-15A_Nq4pNTkG";
+/** Endereço do projeto e chave pública (para pedidos com keepalive ao fechar a aba). */
+export const SUPABASE_URL = URL;
+export const SUPABASE_KEY = KEY;
 const REMEMBER = "ba_remember";
 
 let client: SupabaseClient | null = null;

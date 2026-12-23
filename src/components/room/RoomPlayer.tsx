@@ -16,7 +16,7 @@ const fmt = (sec: number) => {
 
 type Props = {
   sources: VideoSource[];
-  room: Pick<Room, "playing" | "position" | "state_at">;
+  room: Pick<Room, "playing" | "position" | "state_at" | "owner_seen_at">;
   controller: boolean;
   ownerHere: boolean;
   ownerName: string;
@@ -25,9 +25,13 @@ type Props = {
   poster: string;
   onControl: (patch: RoomPatch) => void;
   onStatus: (s: { playing: boolean; synced: boolean }) => void;
+  /** Ponto atual do vídeo (segundos), lido pela sala ao sair. */
+  timeRef: { current: number };
+  /** Progresso para o "Continuar assistindo" de quem assiste (a cada 15 s e ao pausar). */
+  onProgress: (positionMs: number, durationMs: number) => void;
 };
 
-export function RoomPlayer({ sources, room, controller, ownerHere, ownerName, clockOffset, poster, onControl, onStatus }: Props) {
+export function RoomPlayer({ sources, room, controller, ownerHere, ownerName, clockOffset, poster, onControl, onStatus, timeRef, onProgress }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [index, setIndex] = useState(0);
@@ -46,6 +50,8 @@ export function RoomPlayer({ sources, room, controller, ownerHere, ownerName, cl
   const quiet = useRef(0);
   const control = useRef(onControl);
   const status = useRef(onStatus);
+  const progress = useRef(onProgress);
+  const times = useRef(timeRef);
   const stateRef = useRef(room);
   const offsetRef = useRef(clockOffset);
   const src = sources[index]?.url ?? "";
@@ -53,6 +59,8 @@ export function RoomPlayer({ sources, room, controller, ownerHere, ownerName, cl
   useEffect(() => {
     control.current = onControl;
     status.current = onStatus;
+    progress.current = onProgress;
+    times.current = timeRef;
     stateRef.current = room;
     offsetRef.current = clockOffset;
   });
@@ -186,15 +194,34 @@ export function RoomPlayer({ sources, room, controller, ownerHere, ownerName, cl
     };
   }, [controller]);
 
-  // Estado da tela (tempo, tocando, carregando).
+  // Estado da tela (tempo, tocando, carregando) e progresso salvo a cada 15 s, ao pausar e ao terminar.
   useEffect(() => {
     const el = video.current;
     if (!el) return;
+    let last = 0;
+    // Último ponto e duração vistos (ao sair da sala o vídeo já foi descarregado).
+    let t = 0;
+    let d = 0;
+    const report = (force: boolean) => {
+      const now = Date.now();
+      if ((!force && now - last < 15_000) || !(d > 0) || t < 1) return;
+      last = now;
+      progress.current(Math.round(t * 1000), Math.round(d * 1000));
+    };
     const sync = () => {
       setPlaying(!el.paused);
       setTime(el.currentTime);
       setDuration(Number.isFinite(el.duration) ? el.duration : 0);
+      if (el.currentTime > 0 && Number.isFinite(el.duration)) {
+        t = el.currentTime;
+        d = el.duration;
+        times.current.current = t;
+      }
+      report(false);
     };
+    const save = () => report(true);
+    el.addEventListener("pause", save);
+    el.addEventListener("ended", save);
     const wait = () => setBuffering(true);
     const go = () => setBuffering(false);
     const events = ["timeupdate", "play", "pause", "durationchange", "loadedmetadata"] as const;
@@ -203,6 +230,9 @@ export function RoomPlayer({ sources, room, controller, ownerHere, ownerName, cl
     el.addEventListener("playing", go);
     el.addEventListener("canplay", go);
     return () => {
+      report(true);
+      el.removeEventListener("pause", save);
+      el.removeEventListener("ended", save);
       for (const e of events) el.removeEventListener(e, sync);
       el.removeEventListener("waiting", wait);
       el.removeEventListener("playing", go);
