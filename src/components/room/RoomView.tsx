@@ -101,6 +101,18 @@ export function RoomView({ initial, uid }: { initial: Room; uid: string }) {
     return { id, name: u?.name ?? "…", avatar: u?.avatar_url ?? "", verified: u?.verified ?? false };
   };
   const ownerName = people.data?.find((p) => p.id === room.owner_id)?.name ?? "o dono";
+  const failedNames = Object.entries(voice.states)
+    .filter(([, st]) => st === "failed")
+    .map(([id]) => people.data?.find((p) => p.id === id)?.name ?? "alguém");
+
+  // Som bloqueado pelo navegador: o primeiro toque em qualquer lugar da página libera.
+  const { needsTap, unlock } = voice;
+  useEffect(() => {
+    if (!needsTap) return;
+    const onTap = () => unlock();
+    document.addEventListener("pointerdown", onTap, { once: true });
+    return () => document.removeEventListener("pointerdown", onTap);
+  }, [needsTap, unlock]);
 
   const s = useEpisodeStream(room.anime_id, room.episode_id, room.language);
   const control = useCallback(
@@ -232,11 +244,11 @@ export function RoomView({ initial, uid }: { initial: Room; uid: string }) {
 
         <section aria-label="Quem está na sala" className="no-scrollbar flex gap-3 overflow-x-auto lg:w-[270px] lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden">
           <div className="w-[200px] shrink-0 lg:w-auto">
-            <RoomTile user={userOf(room.owner_id)} owner here={ownerHere} status={ownerMeta?.status ?? "paused"} voice={ownerMeta?.voice ?? false} muted={ownerMeta?.muted ?? false} speaking={voice.speaking.has(room.owner_id)} me={owner} />
+            <RoomTile user={userOf(room.owner_id)} owner here={ownerHere} status={ownerMeta?.status ?? "paused"} voice={ownerMeta?.voice ?? false} muted={ownerMeta?.muted ?? false} speaking={voice.speaking.has(room.owner_id)} me={owner} link={owner ? undefined : voice.states[room.owner_id]} />
           </div>
           {others.map((m) => (
             <div key={m.uid} className="w-[200px] shrink-0 lg:w-auto">
-              <RoomTile user={userOf(m.uid)} owner={false} here status={m.status} voice={m.voice} muted={m.muted} speaking={voice.speaking.has(m.uid)} me={m.uid === uid} />
+              <RoomTile user={userOf(m.uid)} owner={false} here status={m.status} voice={m.voice} muted={m.muted} speaking={voice.speaking.has(m.uid)} me={m.uid === uid} link={m.uid === uid ? undefined : voice.states[m.uid]} />
             </div>
           ))}
         </section>
@@ -248,7 +260,18 @@ export function RoomView({ initial, uid }: { initial: Room; uid: string }) {
         )}
       </div>
 
+      {voice.needsTap && (
+        <button type="button" onClick={voice.unlock} className="mx-auto mt-3 flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-[14px] font-semibold hover:bg-emerald-500">
+          <Headphones className="h-4 w-4" /> Toque aqui para ouvir a voz da sala
+        </button>
+      )}
       {voice.error && <p className="mt-3 text-center text-[13.5px] text-red-300">{voice.error}</p>}
+      {failedNames.length > 0 && (
+        <p className="mt-3 text-center text-[13.5px] text-amber-300">
+          A voz não conectou com {failedNames.join(", ")}.{" "}
+          {voice.turn ? "Tentando de novo… Se continuar, peça para a pessoa sair e entrar na sala." : "A rede de alguém está bloqueando a ligação direta (comum em 4G). O admin pode ligar o TURN em Painel > Chaves para resolver."}
+        </p>
+      )}
 
       <nav aria-label="Ações da sala" className="sticky bottom-3 z-40 mt-4 flex justify-center">
         <div className="no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto rounded-full bg-[#15161d]/95 p-1.5 shadow-2xl ring-1 ring-white/10 backdrop-blur sm:gap-2">
@@ -256,21 +279,21 @@ export function RoomView({ initial, uid }: { initial: Room; uid: string }) {
           <button type="button" onClick={() => setChatOpen((v) => !v)} aria-label="Chat" aria-pressed={chatOpen} className={`${pill} ${chatOpen ? "bg-[var(--ba-soft)] text-[var(--ba-text)]" : "bg-white/5 hover:bg-white/15"}`}>
             <MessagesSquare className="h-4 w-4" /> <span className="max-sm:hidden">Chat</span>
           </button>
+          <button type="button" onClick={voice.toggleDeafen} aria-label={voice.deafened ? "Ouvir a voz da sala" : "Não ouvir a voz da sala"} aria-pressed={voice.deafened} title={voice.deafened ? "Você não está ouvindo a voz da sala" : "Ouvindo a voz da sala"} className={`${pill} px-3 ${voice.deafened ? "bg-red-500/80" : "bg-white/5 hover:bg-white/15"}`}>
+            {voice.deafened ? <HeadphoneOff className="h-4 w-4" /> : <Headphones className="h-4 w-4" />}
+          </button>
           {voice.joined ? (
             <>
               <button type="button" onClick={voice.toggleMute} aria-label={voice.muted ? "Ligar microfone" : "Desligar microfone"} aria-pressed={voice.muted} className={`${pill} ${voice.muted ? "bg-red-500/80" : "bg-emerald-500/20 text-emerald-200"}`}>
                 {voice.muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />} <span className="max-sm:hidden">{voice.muted ? "Mudo" : "Falando"}</span>
               </button>
-              <button type="button" onClick={voice.toggleDeafen} aria-label={voice.deafened ? "Ouvir os outros" : "Não ouvir os outros"} aria-pressed={voice.deafened} className={`${pill} px-3 ${voice.deafened ? "bg-red-500/80" : "bg-white/5 hover:bg-white/15"}`}>
-                {voice.deafened ? <HeadphoneOff className="h-4 w-4" /> : <Headphones className="h-4 w-4" />}
-              </button>
-              <button type="button" onClick={voice.leave} aria-label="Sair da voz" className={`${pill} bg-white/5 hover:bg-white/15`}>
-                <PhoneOff className="h-4 w-4" /> <span className="max-sm:hidden">Sair da voz</span>
+              <button type="button" onClick={voice.leave} aria-label="Desligar o microfone e parar de falar" className={`${pill} bg-white/5 hover:bg-white/15`}>
+                <PhoneOff className="h-4 w-4" /> <span className="max-sm:hidden">Parar de falar</span>
               </button>
             </>
           ) : (
-            <button type="button" onClick={() => void voice.join()} aria-label="Entrar na voz" className={`${pill} bg-white/5 hover:bg-white/15`}>
-              <Mic className="h-4 w-4" /> <span className="max-sm:hidden">Entrar na voz</span><span className="sm:hidden">Voz</span>
+            <button type="button" onClick={() => void voice.join()} aria-label="Ligar microfone para falar" title="Todos na sala já ouvem quem está falando. Ligue o microfone para falar também." className={`${pill} bg-white/5 hover:bg-white/15`}>
+              <Mic className="h-4 w-4" /> <span className="max-sm:hidden">Falar</span>
             </button>
           )}
           <button type="button" onClick={() => void invite()} aria-label="Convidar" className={`${pill} bg-white/5 hover:bg-white/15`}>
