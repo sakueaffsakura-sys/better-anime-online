@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
+import { appBridge, isApp } from "./appBridge";
 import { useAuth } from "./auth";
 import { supabase } from "./supabase";
 
@@ -150,13 +151,20 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       setChoosing(false);
       return;
     }
+    // Dentro do app Android: o perfil já foi escolhido no app.
+    const fromApp = appBridge()?.profileId() ?? "";
+    if (fromApp) {
+      setCurrentId(fromApp);
+      setChoosing(false);
+      return;
+    }
     setCurrentId(store.get("local", `ba_profile:${userId}`) ?? userId);
     setChoosing(Date.now() - lastSeen(userId) > RELOAD_MS);
   }, [userId]);
 
   // Marca "ainda está no site" enquanto a página está à vista; ao voltar depois de AWAY_MS fora, pede o perfil.
   useEffect(() => {
-    if (!userId || choosing) return;
+    if (!userId || choosing || isApp()) return;
     const mark = () => store.set("local", seenKey(userId), String(Date.now()));
     const onVisibility = () => {
       if (document.visibilityState === "hidden") mark();

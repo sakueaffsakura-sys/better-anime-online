@@ -2,6 +2,7 @@ import { Lock, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { isApp } from "@/lib/appBridge";
 import { useAuth } from "@/lib/auth";
 import { MAX_PROFILES, useProfiles, type ViewerProfile } from "@/lib/profiles";
 import { supabase } from "@/lib/supabase";
@@ -19,7 +20,8 @@ export function ProfileGate({ children }: { children: ReactNode }) {
   const { session } = useAuth();
   const { ready, needsSetup, choosing, profiles, closePicker } = useProfiles();
   const main = profiles.find((p) => p.isMain) ?? null;
-  const show = !!session && ready && (needsSetup || choosing);
+  // Dentro do app Android o perfil já vem escolhido do app.
+  const show = !!session && ready && (needsSetup || choosing) && !isApp();
   // Tela por cima do site: trava a rolagem da página de trás.
   useEffect(() => {
     if (!show) return;

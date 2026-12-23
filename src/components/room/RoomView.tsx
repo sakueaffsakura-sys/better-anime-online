@@ -4,6 +4,7 @@ import { ArrowLeft, Headphones, HeadphoneOff, LogOut, MessagesSquare, Mic, MicOf
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { appBridge } from "@/lib/appBridge";
 import { useAuth } from "@/lib/auth";
 import { animePath, recordHistory, setWatched, useLibrary } from "@/lib/library";
 import { onPresencePing, setPresenceRoom } from "@/lib/presence";
@@ -176,7 +177,9 @@ export function RoomView({ initial, uid }: { initial: Room; uid: string }) {
     const url = `${window.location.origin}/sala/${room.id}`;
     const text = `Vem assistir ${room.anime_title} comigo no Better Anime!`;
     try {
-      if (navigator.share && window.matchMedia("(pointer: coarse)").matches) await navigator.share({ title: room.title || text, text, url });
+      const app = appBridge();
+      if (app?.share) app.share(text, url);
+      else if (navigator.share && window.matchMedia("(pointer: coarse)").matches) await navigator.share({ title: room.title || text, text, url });
       else {
         await navigator.clipboard.writeText(url);
         toast.success("Link da sala copiado. Mande para seus amigos!");

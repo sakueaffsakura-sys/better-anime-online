@@ -5,15 +5,17 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
+import { isApp } from "@/lib/appBridge";
 import { useOnlineHeartbeat } from "@/lib/presence";
 import { AuthProvider } from "@/lib/auth";
 import { ProfileProvider } from "@/lib/profiles";
@@ -137,6 +139,13 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // Modo app (WebView do app Android): sem cabeçalho e rodapé. "?app=1" na primeira página já esconde no
+  // servidor; depois fica ligado nas outras páginas abertas dentro do app.
+  const fromUrl = useRouterState({ select: (s) => /(^|[?&])app=1(&|$)/.test(s.location.searchStr) });
+  const [app, setApp] = useState(fromUrl);
+  useEffect(() => {
+    if (fromUrl || isApp()) setApp(true);
+  }, [fromUrl]);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -147,12 +156,12 @@ function RootComponent() {
           <ThemeRoot>
             <ProfileGate>
               <SiteBackground />
-              <Snow />
-              <Header />
+              {!app && <Snow />}
+              {!app && <Header />}
               <main className="flex-1">
                 <Outlet />
               </main>
-              <Footer />
+              {!app && <Footer />}
             </ProfileGate>
           </ThemeRoot>
           <Toaster />

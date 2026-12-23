@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { appToken, isApp } from "./appBridge";
 
 const URL = "https://rexhwwqjmblsmwfyfnwo.supabase.co";
 const KEY = "sb_publishable_cSHuHcGW0-zy9Wl4rA-15A_Nq4pNTkG";
@@ -38,6 +39,11 @@ const authStorage = {
 };
 
 export function supabase() {
+  // Dentro do app Android: usa o token da conta aberta no app (o app renova). Sem login no site.
+  if (!client && isApp()) {
+    client = createClient(URL, KEY, { accessToken: async () => appToken() || null });
+    return client;
+  }
   client ??= createClient(URL, KEY, {
     auth: {
       persistSession: typeof window !== "undefined",
