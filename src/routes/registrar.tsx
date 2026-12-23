@@ -56,25 +56,25 @@ function RegisterPage() {
 
   return (
     <AuthLayout
-      title="Criar conta"
+      title="Criar Conta"
       side={{ title: "Já possui uma conta?", text: "Entre e continue assistindo.", to: "/login", action: "Login" }}
     >
-      <form onSubmit={(e) => void submit(e)} className="flex w-full flex-col gap-4">
+      <form onSubmit={(e) => void submit(e)} className="flex w-1/2 flex-col gap-4 max-[800px]:w-3/4">
         <label className="relative block w-full">
-          <User className="pointer-events-none absolute left-3.5 top-4 h-4 w-4 text-white/50" />
-          <input required maxLength={40} autoComplete="name" placeholder="Nome" value={name} onChange={(e) => setName(e.target.value)} className={`${authInput} pl-10`} />
+          <User className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />
+          <input required maxLength={40} autoComplete="name" placeholder="Nome" value={name} onChange={(e) => setName(e.target.value)} className={`${authInput} pl-9`} />
         </label>
         <label className="relative block w-full">
-          <Mail className="pointer-events-none absolute left-3.5 top-4 h-4 w-4 text-white/50" />
-          <input type="email" required autoComplete="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} className={`${authInput} pl-10`} />
+          <Mail className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />
+          <input type="email" required autoComplete="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} className={`${authInput} pl-9`} />
         </label>
         <label className="relative block w-full">
-          <Lock className="pointer-events-none absolute left-3.5 top-4 h-4 w-4 text-white/50" />
-          <input type="password" required autoComplete="new-password" placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} className={`${authInput} pl-10`} />
+          <Lock className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />
+          <input type="password" required autoComplete="new-password" placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} className={`${authInput} pl-9`} />
         </label>
         <label className="relative block w-full">
-          <Lock className="pointer-events-none absolute left-3.5 top-4 h-4 w-4 text-white/50" />
-          <input type="password" required autoComplete="new-password" placeholder="Confirmar senha" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={`${authInput} pl-10`} />
+          <Lock className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />
+          <input type="password" required autoComplete="new-password" placeholder="Confirmar senha" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={`${authInput} pl-9`} />
         </label>
         <p className="text-center text-xs text-muted-foreground">
           Ao se cadastrar você concorda com a{" "}

@@ -6,7 +6,7 @@ export function Logo() {
   const src = logoOf(useSiteConfig());
   return (
     <Link to="/" aria-label="Better Anime - início" className="shrink-0">
-      <img src={src} alt="Better Anime" className="h-10 w-auto max-w-[150px] object-contain sm:h-11" />
+      <img src={src} alt="Better Anime" className="h-[72px] w-auto max-w-[200px] object-contain" />
     </Link>
   );
 }

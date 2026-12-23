@@ -1,6 +1,6 @@
 import { tmdb } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play, Plus, PlusCircle } from "lucide-react";
 import { useRef, type ReactNode } from "react";
 import { titleOf, type AnimeItem } from "@/lib/api";
 import type { HistoryItem } from "@/lib/library";
@@ -75,16 +75,16 @@ export function ContinueCard({ item, onRemove }: { item: HistoryItem; onRemove?:
   );
 }
 
-export function SectionTitle({ title, more, moreLabel = "Ver tudo" }: { title: string; more?: "/lancamentos" | "/animes" | "/filmes" | "/perfil"; moreLabel?: string }) {
+// Título de seção do clássico: ícone ⊕ na cor do tema, texto fino com brilho e o botão "Ver mais" à direita.
+export function SectionTitle({ title, more, moreLabel = "Ver mais" }: { title: string; more?: "/lancamentos" | "/animes" | "/filmes" | "/perfil"; moreLabel?: string }) {
   return (
-    <div className="mb-3 flex items-end justify-between gap-4">
-      <h2 className="flex items-center gap-2.5 text-[19px] font-bold tracking-tight text-white sm:text-[21px]">
-        <span aria-hidden="true" className="h-5 w-1 rounded-full bg-[var(--ba)]" />
-        {title}
+    <div className="mb-4 flex items-center justify-between gap-4">
+      <h2 className="flex items-center text-base font-light [text-shadow:0_0_16px_#fff]">
+        <PlusCircle className="mr-2.5 h-4 w-4 shrink-0 fill-[var(--ba)] text-[#131219] [text-shadow:none]" /> {title}
       </h2>
       {more && (
-        <Link to={more} className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-[var(--ba-text)] hover:text-white">
-          {moreLabel} <ChevronRight className="h-4 w-4" />
+        <Link to={more} className="inline-flex shrink-0 items-center gap-2 rounded-[4px] bg-[var(--ba-btn)] px-3 py-1.5 text-base text-white hover:bg-[var(--ba-btn-hover)]">
+          <Plus className="h-4 w-4" strokeWidth={3} /> {moreLabel}
         </Link>
       )}
     </div>
@@ -117,12 +117,12 @@ export function Row({ children, width = "w-[150px] sm:w-[170px] lg:w-[184px]" }:
   );
 }
 
-/** Linha de obras com título (Coleção, Animes parecidos, carrosséis da Home). */
-export function ScrollRow({ title, items, more }: { title: string; items: AnimeItem[]; more?: "/animes" | "/filmes" }) {
+/** Linha de obras com título, como no clássico (Coleção, Animes parecidos). */
+export function ScrollRow({ title, items }: { title: string; items: AnimeItem[] }) {
   if (items.length === 0 || !title) return null;
   return (
-    <section className="mt-10">
-      <SectionTitle title={title} {...(more ? { more } : {})} />
+    <section className="my-10">
+      <h2 className="mb-4 text-xl font-bold">{title}</h2>
       <Row>{items.map((it, i) => <PosterCard key={`${it.id}-${i}`} item={it} />)}</Row>
     </section>
   );

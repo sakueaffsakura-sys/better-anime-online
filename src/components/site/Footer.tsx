@@ -64,34 +64,35 @@ function SocialLinks() {
   );
 }
 
-// Rodapé: logo, links do site, selo do Google Play e redes sociais (as do painel).
+// Rodapé como o clássico: imagem de fundo (a capa do painel) sob um véu escuro, metade de cima
+// sumindo para a cor da página, logo em texto, mapa do site, selo do Google Play e redes.
 export function Footer() {
-  const link = "text-[14px] text-white/60 transition-colors hover:text-white";
+  // Fundo do rodapé do clássico (img/x1.jpg), sob o mesmo véu escuro.
+  const image = "/img/x1.webp";
   return (
-    <footer className="mt-20 border-t border-white/5 bg-[var(--surface)]/60">
-      <div className="mx-auto grid max-w-[1280px] gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_auto] xl:px-8">
-        <div>
-          <Link to="/" className="text-[22px] font-extrabold tracking-tight text-white">Better Anime</Link>
-          <p className="mt-2 max-w-sm text-[13.5px] leading-6 text-white/50">Animes e filmes legendados e dublados. Sua lista, seus perfis e o que você está assistindo ficam iguais no site e no app.</p>
-          <div className="mt-4"><SocialLinks /></div>
-        </div>
-        <nav aria-label="Mapa do site">
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5">
-            <li><Link to="/" className={link}>Início</Link></li>
-            <li><Link to="/animes" className={link}>Animes</Link></li>
-            <li><Link to="/filmes" className={link}>Filmes</Link></li>
-            <li><Link to="/lancamentos" className={link}>Lançamentos</Link></li>
-            <li><Link to="/termos" className={link}>Termos de Uso</Link></li>
-            <li><a href={PRIVACY} target="_blank" rel="noreferrer" className={link}>Privacidade</a></li>
-            <li><Link to="/contato" className={link}>Contato</Link></li>
-          </ul>
-        </nav>
-        <div className="flex flex-col items-start gap-1 md:items-end">
-          <span className="text-[13px] text-white/50">Baixe o app</span>
-          <GooglePlayBadge />
-        </div>
+    <footer className="relative mt-16 flex w-full flex-col items-center overflow-hidden py-10">
+      <img src={image} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
+      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(0deg,rgba(11,11,14,0.9)_0,rgba(11,11,14,0.8)_22%,rgba(7,6,10,0.7)_58%,rgba(7,6,10,0.65)_100%)]" />
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 z-[1] h-1/2 bg-linear-to-t from-[rgba(19,18,25,0)] to-[#131219]" />
+      <div className="relative z-[2] mb-[25px] flex flex-col items-center">
+        <Link to="/" className="text-[32px] text-white">Better Anime</Link>
+        <span className="pt-1 text-[12.8px] text-[#ccc]">© Copyright Better Anime 2026 - Todos os direitos reservados</span>
       </div>
-      <p className="border-t border-white/5 py-4 text-center text-[12.5px] text-white/40">© Better Anime - Todos os direitos reservados</p>
+      <nav aria-label="Mapa do site" className="relative z-[2] mb-4">
+        <ul className="flex flex-wrap justify-center pb-5 max-sm:flex-col max-sm:items-center">
+          <li className="pr-[15px] max-sm:pr-0"><Link to="/" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Home</Link></li>
+          <li className="pr-[15px] max-sm:pr-0"><Link to="/animes" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Animes</Link></li>
+          <li className="pr-[15px] max-sm:pr-0"><a href={PRIVACY} target="_blank" rel="noreferrer" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Política de Privacidade</a></li>
+          <li className="pr-[15px] max-sm:pr-0"><Link to="/termos" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Termos de Uso</Link></li>
+          <li><Link to="/contato" className="text-[#e4e5f7] transition-colors duration-[600ms] hover:text-[#007aff]">Contato</Link></li>
+        </ul>
+      </nav>
+      <div className="relative z-[2] mb-2">
+        <GooglePlayBadge />
+      </div>
+      <div className="relative z-[2]">
+        <SocialLinks />
+      </div>
     </footer>
   );
 }

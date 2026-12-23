@@ -27,15 +27,15 @@ export function ReleaseCalendar() {
     .toSorted((a, b) => (a.next_air?.time ?? "").localeCompare(b.next_air?.time ?? ""));
 
   return (
-    <div ref={ref} className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]">
-      <div role="tablist" aria-label="Dias da semana" className="no-scrollbar flex gap-1 overflow-x-auto border-b border-[var(--line)] p-2">
+    <div ref={ref} className="overflow-hidden rounded-[4px] border border-[rgba(52,51,60,0.74)] bg-[#242327]">
+      <div role="tablist" aria-label="Dias da semana" className="no-scrollbar flex overflow-x-auto border-b border-[rgba(52,51,60,0.74)]">
         {DAYS.map((d, i) => (
           <button
             key={d}
             role="tab"
             aria-selected={day === i}
             onClick={() => setDay(i)}
-            className={`shrink-0 rounded-full px-4 py-2 text-[14px] font-medium transition ${day === i ? "bg-[var(--ba)] text-white" : "text-white/70 hover:bg-white/5 hover:text-white"}`}
+            className={`shrink-0 px-5 py-2.5 text-base transition-colors ${day === i ? "bg-[var(--ba-bar)] text-white" : "text-[#c3c3c3] hover:bg-[#2d2c33] hover:text-white"}`}
           >
             {d}
             {i === today && <span className="ml-1.5 text-[11px] opacity-80">hoje</span>}
@@ -47,7 +47,7 @@ export function ReleaseCalendar() {
         {visible && isError && !isLoading && (
           <p className="flex flex-wrap items-center gap-3 p-4 text-sm text-white/60">
             O calendário não respondeu agora.
-            <button type="button" onClick={() => void refetch()} disabled={isFetching} className="rounded-full bg-white/10 px-3 py-1.5 text-[13px] font-medium text-white transition hover:bg-white/15 disabled:opacity-50">
+            <button type="button" onClick={() => void refetch()} disabled={isFetching} className="rounded-[4px] bg-[var(--ba-btn)] px-3 py-1.5 text-[13px] text-white transition-colors hover:bg-[var(--ba-btn-hover)] disabled:opacity-50">
               {isFetching ? "Tentando..." : "Tentar de novo"}
             </button>
           </p>
@@ -56,7 +56,7 @@ export function ReleaseCalendar() {
         <ul className="grid gap-2 md:grid-cols-2">
           {list.map((a) => (
             <li key={a.id}>
-              <Link to="/anime/$id" params={{ id: a.id }} className="flex items-center gap-3 rounded-xl p-2 transition hover:bg-white/5">
+              <Link to="/anime/$id" params={{ id: a.id }} className="flex items-center gap-3 rounded-[4px] p-2 transition-colors hover:bg-[#2d2c33]">
                 {a.poster_src ? (
                   <img src={tmdb(a.poster_src, "w185")} alt="" loading="lazy" decoding="async" className="h-[72px] w-12 shrink-0 rounded-md object-cover" />
                 ) : (

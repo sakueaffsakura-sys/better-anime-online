@@ -78,26 +78,26 @@
 }
 
 :root {
-  --radius: 0.75rem;
-  --background: oklch(0.16 0.012 275);
+  --radius: 0.375rem;
+  --background: oklch(0.19 0.015 275);
   --foreground: oklch(0.97 0.005 270);
-  --card: oklch(0.205 0.017 275);
+  --card: oklch(0.245 0.018 275);
   --card-foreground: oklch(0.97 0.005 270);
-  --popover: oklch(0.235 0.022 278);
+  --popover: oklch(0.245 0.018 275);
   --popover-foreground: oklch(0.97 0.005 270);
-  --primary: oklch(0.6 0.19 265);
+  --primary: oklch(0.47 0.24 264);
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.26 0.022 278);
+  --secondary: oklch(0.29 0.02 275);
   --secondary-foreground: oklch(0.95 0.005 270);
-  --muted: oklch(0.25 0.02 278);
-  --muted-foreground: oklch(0.74 0.015 280);
-  --accent: oklch(0.29 0.03 270);
+  --muted: oklch(0.27 0.018 275);
+  --muted-foreground: oklch(0.72 0.015 270);
+  --accent: oklch(0.31 0.03 270);
   --accent-foreground: oklch(0.97 0.005 270);
   --destructive: oklch(0.6 0.22 25);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.3 0.025 278);
-  --input: oklch(0.3 0.025 278);
-  --ring: oklch(0.6 0.19 265);
+  --border: oklch(0.32 0.02 275);
+  --input: oklch(0.32 0.02 275);
+  --ring: oklch(0.55 0.2 265);
   --header: oklch(0.21 0.017 275);
   --gold: oklch(0.83 0.17 88);
   --gold-foreground: oklch(0.18 0.01 275);
@@ -160,43 +160,46 @@ body {
 .snow-right { animation: snow-fall-right linear infinite; }
 .snow-left { animation: snow-fall-left linear infinite; }
 
-/* Visual novo (igual ao app): fundo quase preto, superfícies azuladas e o azul do app.
-   As cores ficam no :root para valerem também nos menus e janelas que abrem fora da raiz do site.
-   No tema de Natal (painel > Aparência) o destaque fica vermelho; o servidor volta ao padrão em 1º de janeiro. */
+/* Cor de destaque do Better Anime: azul no tema padrão, vermelho no tema de Natal (painel > Aparência).
+   As cores ficam também no :root para valerem nos menus e janelas que abrem fora da raiz do site.
+   O servidor volta ao tema padrão sozinho em 1º de janeiro. */
 :root,
 .ba-theme {
-  --page: #0b0c12;
-  --surface: #15161f;
-  --surface-2: #1d1e2a;
-  --line: #2a2b3a;
-  --dim: #a3a3ae;
-  --ba: #4a77f0; /* botões principais */
-  --ba-hover: #6e95f5;
-  --ba-text: #8fb0ff; /* links e textos de destaque */
-  --ba-soft: rgba(74, 119, 240, 0.16);
-  --ba-glow: rgba(74, 119, 240, 0.45);
-  --ba-bar: #4a77f0; /* barras de progresso, aba atual */
-  --ba-dark: #2d55c9;
-  --ba-btn: #4a77f0;
-  --ba-btn-hover: #6e95f5;
-  --ba-page-glow: rgba(74, 119, 240, 0.35);
-  --ba-grad: #4a77f0;
+  /* Valores do Better Anime original (2022). */
+  --ba: #0d2fa7; /* botão Assistir dos destaques, ícone das seções */
+  --ba-glow: rgba(15, 7, 148, 0.8);
+  --ba-bar: #0b36cd; /* barras (calendário, lista de episódios), paginação, gêneros no hover */
+  --ba-hover: #2a4cf0;
+  --ba-dark: #032086; /* página atual */
+  --ba-btn: #193186; /* Ver mais, Filtrar, Assistir na lista */
+  --ba-btn-hover: #0228ae;
+  --ba-page-glow: rgba(15, 7, 148, 0.8);
+  --ba-grad: #0b36cd;
+  /* Cores das telas de lista, busca, player, cards e perfis. */
+  --page: #131219;
+  --surface: #1c1b23;
+  --surface-2: #242327;
+  --line: #34333c;
+  --dim: #a1a0aa;
+  --ba-text: #7e9bff;
+  --ba-soft: rgba(13, 47, 167, 0.28);
 }
 :root:has(.ba-theme[data-theme="natal"]),
 .ba-theme[data-theme="natal"] {
-  --ba: #d0312d;
-  --ba-hover: #e5524e;
-  --ba-text: #ff8f8b;
-  --ba-soft: rgba(208, 49, 45, 0.18);
-  --ba-glow: rgba(208, 49, 45, 0.45);
-  --ba-bar: #d0312d;
-  --ba-dark: #9e1f1c;
-  --ba-btn: #d0312d;
-  --ba-btn-hover: #e5524e;
-  --ba-page-glow: rgba(208, 49, 45, 0.35);
+  /* Tema de Natal do original (dezembro de 2021). */
+  --ba: #b31b1b;
+  --ba-glow: rgba(148, 7, 66, 0.8);
+  --ba-bar: #c82626;
+  --ba-hover: #d12a2a;
+  --ba-dark: #7a0f0f;
+  --ba-btn: #b31b1b;
+  --ba-btn-hover: #d12a2a;
+  --ba-page-glow: rgba(148, 7, 66, 0.8);
   --ba-grad: linear-gradient(0deg, rgba(212, 51, 51, 0.5), #ff0000);
+  --ba-text: #ff8d8d;
+  --ba-soft: rgba(179, 27, 27, 0.28);
 }
-body { background-color: #0b0c12; }
+body { background-color: #131219; }
 
 /* Linhas que rolam para o lado (cards da Home): rolagem suave e "encaixe" no começo de cada card. */
 .row-scroll {

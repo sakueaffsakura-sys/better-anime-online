@@ -55,7 +55,7 @@ export function Catalog({
 
   const heading = kind === "filmes" ? "Filmes" : kind === "todos" ? "Animes e filmes" : "Animes";
   return (
-    <div className="mx-auto max-w-[1280px] px-4 pb-10 pt-8 sm:px-6 xl:px-8">
+    <div className="mx-auto max-w-[1140px] px-4 pb-10 pt-8 xl:px-0">
       <h1 className="text-[28px] font-extrabold tracking-tight sm:text-[34px]">{heading}</h1>
       <p className="mt-1 text-[14px] text-[var(--dim)]">Legendados e dublados, com episódios novos toda semana.</p>
       <div className="mt-6 flex flex-wrap gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3">

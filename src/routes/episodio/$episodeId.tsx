@@ -28,7 +28,7 @@ function EpisodeRedirect() {
   }, [data, navigate, episodeId]);
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 sm:px-6 xl:px-8 py-16 text-center text-muted-foreground">
+    <div className="mx-auto max-w-[1140px] px-4 xl:px-0 py-16 text-center text-muted-foreground">
       {error ? (
         <>
           <p>{error.message}</p>
