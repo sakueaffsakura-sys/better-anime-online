@@ -1,11 +1,25 @@
-import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Check, Lock, Pencil } from "lucide-react";
+import { ArrowLeft, Lock, Pencil } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { avatarGalleryQuery, useProfiles, type ViewerProfile } from "@/lib/profiles";
+import { useProfiles, type ViewerProfile } from "@/lib/profiles";
+import { capaOf, useSiteConfig } from "@/lib/siteConfig";
+import { AvatarPicker } from "./AvatarPicker";
 import { ProfileAvatar } from "./ProfileAvatar";
 
-export const screen = "fixed inset-0 z-[60] overflow-y-auto bg-[radial-gradient(ellipse_at_top,#152040_0%,#0b0c12_60%)] text-white";
+export const screen = "fixed inset-0 z-[60] isolate overflow-y-auto bg-[#0d0e14] text-white";
+
+/** Fundo das telas de perfil: a capa do site (painel > Aparência) bem apagada, com brilho na cor do tema. */
+export function ProfileBackdrop() {
+  const image = capaOf(useSiteConfig());
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      {image && <img src={image} alt="" className="h-full w-full scale-105 object-cover opacity-25 blur-[2px]" />}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(13,14,20,0.35)_0%,rgba(13,14,20,0.92)_75%)]" />
+      <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[var(--ba)] opacity-25 blur-[90px]" />
+      <div className="absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-[var(--ba)] opacity-25 blur-[90px]" />
+    </div>
+  );
+}
 export const field =
   "h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-4 text-[16px] text-white outline-hidden placeholder:text-white/40 focus:border-[var(--ba)]";
 
@@ -22,51 +36,6 @@ export function PinInput({ value, onChange, placeholder, autoFocus = false }: { 
       onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 4))}
       className={`${field} tracking-[0.5em] placeholder:tracking-normal`}
     />
-  );
-}
-
-/** "Escolha uma foto": as colunas e fotos cadastradas no painel. */
-export function AvatarPicker({ selected, onPick, onBack }: { selected: string; onPick: (url: string) => void; onBack: () => void }) {
-  const gallery = useQuery(avatarGalleryQuery());
-  return (
-    <div className={`${screen} z-[70] bg-black`} role="dialog" aria-modal="true" aria-label="Escolha uma foto">
-      <div className="mx-auto max-w-[1100px] px-4 pb-12 pt-4 sm:px-8">
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={onBack} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10">
-            <ArrowLeft className="h-6 w-6" />
-          </button>
-          <h1 className="text-[22px] font-bold">Escolha uma foto</h1>
-        </div>
-        {gallery.isPending && <p className="mt-16 text-center text-white/60">Carregando fotos…</p>}
-        {gallery.isError && (
-          <div className="mt-16 text-center">
-            <p className="text-white/60">Não foi possível carregar as fotos.</p>
-            <button type="button" onClick={() => void gallery.refetch()} className="mt-3 text-[var(--ba-text)] hover:underline">Tentar de novo</button>
-          </div>
-        )}
-        {gallery.data?.length === 0 && <p className="mt-16 text-center text-white/60">Ainda não há fotos de perfil disponíveis.</p>}
-        {gallery.data?.map((g) => (
-          <section key={g.name} className="mt-8">
-            <h2 className="mb-4 text-[20px] font-bold">{g.name}</h2>
-            <div className="no-scrollbar flex gap-4 overflow-x-auto px-1 py-1.5 sm:flex-wrap sm:overflow-visible">
-              {g.urls.map((url) => {
-                const chosen = url === selected;
-                return (
-                  <button key={url} type="button" onClick={() => onPick(url)} aria-pressed={chosen} aria-label={chosen ? "Foto escolhida" : "Escolher esta foto"} className="relative shrink-0 rounded-full transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-[var(--ba)]">
-                    <ProfileAvatar url={url} size={92} ring={chosen ? 4 : 3} ringColor={chosen ? "var(--ba)" : "#fff"} />
-                    {chosen && (
-                      <span className="absolute -bottom-0.5 -right-0.5 flex h-8 w-8 items-center justify-center rounded-full border-2 border-black bg-[var(--ba)]">
-                        <Check className="h-4 w-4" strokeWidth={3} />
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -126,10 +95,10 @@ export function ProfileEditor({ profile, knownPin, setup = false, onDone }: { pr
     }
   };
 
-  if (picking) return <AvatarPicker selected={avatar} onPick={(u) => { setAvatar(u); setPicking(false); }} onBack={() => setPicking(false)} />;
-
   return (
     <div className={screen} role="dialog" aria-modal="true" aria-label={setup ? "Crie seu perfil" : "Editar perfil"}>
+      <ProfileBackdrop />
+      {picking && <AvatarPicker selected={avatar} onPick={(u) => { setAvatar(u); setPicking(false); }} onBack={() => setPicking(false)} />}
       <div className="mx-auto max-w-[460px] px-5 pb-12 pt-6">
         <div className="flex items-center gap-2">
           {!setup && (

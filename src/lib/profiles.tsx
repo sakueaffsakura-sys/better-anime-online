@@ -73,6 +73,18 @@ const store = {
   },
 };
 
+/** Recarregar a página dentro deste tempo não pede o perfil de novo. */
+const RELOAD_MS = 60_000;
+/** Fora do site (outra aba, outro app, celular bloqueado) por mais que isto: pede o perfil ao voltar. */
+const AWAY_MS = 5 * 60_000;
+const seenKey = (uid: string) => `ba_profile_seen:${uid}`;
+const lastSeen = (uid: string) => Number(store.get("local", seenKey(uid))) || 0;
+
+/** Faz o site perguntar "Quem vai assistir?" na próxima vez (usado ao entrar na conta). */
+export function forgetProfileChoice(uid: string) {
+  store.set("local", seenKey(uid), null);
+}
+
 const errorText = (e: unknown, fallback: string) => {
   const m = e instanceof Error ? e.message : typeof e === "object" && e && "message" in e ? String(e.message) : "";
   if (/failed to fetch|network/i.test(m)) return "Sem conexão com o servidor.";
@@ -85,7 +97,7 @@ type Ctx = {
   current: ViewerProfile | null;
   /** id usado para ler e gravar a lista (o da conta para o perfil principal). */
   libraryId: string | null;
-  /** Mostra "Quem vai assistir?" (ao abrir o site numa aba nova ou ao entrar na conta). */
+  /** Mostra "Quem vai assistir?" (ao entrar na conta, ao abrir o site de novo e ao voltar depois de um tempo fora). */
   choosing: boolean;
   needsSetup: boolean;
   openPicker: () => void;
@@ -130,7 +142,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   });
   const profiles = useMemo(() => query.data ?? [], [query.data]);
 
-  // Ao entrar na conta (ou abrir o site numa aba nova): volta ao último perfil usado e pergunta quem vai assistir.
+  // Ao entrar na conta, ao abrir o site de novo e ao voltar depois de um tempo fora: pergunta quem vai assistir.
+  // Recarregar a página logo em seguida não pergunta de novo.
   useEffect(() => {
     if (!userId) {
       setCurrentId(null);
@@ -138,8 +151,30 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       return;
     }
     setCurrentId(store.get("local", `ba_profile:${userId}`) ?? userId);
-    setChoosing(store.get("session", `ba_profile_chosen:${userId}`) !== "1");
+    setChoosing(Date.now() - lastSeen(userId) > RELOAD_MS);
   }, [userId]);
+
+  // Marca "ainda está no site" enquanto a página está à vista; ao voltar depois de AWAY_MS fora, pede o perfil.
+  useEffect(() => {
+    if (!userId || choosing) return;
+    const mark = () => store.set("local", seenKey(userId), String(Date.now()));
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") mark();
+      else if (Date.now() - lastSeen(userId) > AWAY_MS) setChoosing(true);
+      else mark();
+    };
+    mark();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") mark();
+    }, 20_000);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", mark);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", mark);
+    };
+  }, [userId, choosing]);
 
   const current = profiles.find((p) => p.id === currentId) ?? profiles.find((p) => p.isMain) ?? null;
   // Perfil guardado que foi apagado (no app ou em outro navegador): volta para o principal.
@@ -154,7 +189,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       if (!userId) return;
       setCurrentId(id);
       store.set("local", `ba_profile:${userId}`, id);
-      store.set("session", `ba_profile_chosen:${userId}`, "1");
+      store.set("local", seenKey(userId), String(Date.now()));
       setChoosing(false);
     },
     [userId],
@@ -174,7 +209,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       needsSetup: !!userId && profiles.find((p) => p.isMain)?.setup_done === false,
       openPicker: () => setChoosing(true),
       closePicker: () => {
-        if (userId) store.set("session", `ba_profile_chosen:${userId}`, "1");
+        if (userId) store.set("local", seenKey(userId), String(Date.now()));
         setChoosing(false);
       },
       choose,

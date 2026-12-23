@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Lock, Mail } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { forgetProfileChoice } from "@/lib/profiles";
 import { setRemember, supabase } from "@/lib/supabase";
 import { AuthLayout, authButton, authInput, translateAuthError } from "@/components/site/AuthLayout";
 
@@ -38,13 +39,7 @@ function LoginPage() {
     }
     // Ao entrar, sempre pergunta quem vai assistir.
     const { data } = await supabase().auth.getUser();
-    if (data.user) {
-      try {
-        window.sessionStorage.removeItem(`ba_profile_chosen:${data.user.id}`);
-      } catch {
-        // Sem armazenamento: o seletor de perfis abre de qualquer jeito na próxima aba.
-      }
-    }
+    if (data.user) forgetProfileChoice(data.user.id);
     toast.success("Bem-vindo de volta!");
     await navigate({ to: "/" });
   };
