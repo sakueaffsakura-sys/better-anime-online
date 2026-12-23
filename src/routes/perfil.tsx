@@ -11,6 +11,7 @@ import { useProfiles } from "@/lib/profiles";
 import { PRIVACY } from "@/lib/api";
 import { GRID, SavedCard } from "@/components/site/PosterCard";
 import { ContinueCard } from "@/components/site/Rows";
+import { AccountName } from "@/components/social/AccountName";
 import { ProfileAvatar } from "@/components/site/ProfileAvatar";
 
 export const Route = createFileRoute("/perfil")({
@@ -108,6 +109,7 @@ function ProfilePage() {
           </button>
         </div>
         <div className="border-t-2 border-[#131219] px-5 py-[18px] text-[14.4px] leading-[21px] text-[#9a9aa0]">
+          <AccountName />
           <p><b className="font-bold text-[#b9b9be]">CARGO:</b> {role}</p>
           {p?.created_at && <p><b className="font-bold text-[#b9b9be]">ENTROU EM:</b> {dateBR(p.created_at)}</p>}
           <p className="truncate"><b className="font-bold text-[#b9b9be]">E-MAIL:</b> {session.user.email}</p>

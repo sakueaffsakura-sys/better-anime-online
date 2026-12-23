@@ -14,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
+import { useOnlineHeartbeat } from "@/lib/presence";
 import { AuthProvider } from "@/lib/auth";
 import { ProfileProvider } from "@/lib/profiles";
 import { ProfileGate } from "@/components/site/ProfileGate";
@@ -114,6 +115,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+/** Mantém a conta "online" para os amigos enquanto o site está aberto. */
+function OnlineHeartbeat() {
+  useOnlineHeartbeat();
+  return null;
+}
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
@@ -149,6 +156,7 @@ function RootComponent() {
             </ProfileGate>
           </ThemeRoot>
           <Toaster />
+          <OnlineHeartbeat />
         </ProfileProvider>
       </AuthProvider>
     </QueryClientProvider>

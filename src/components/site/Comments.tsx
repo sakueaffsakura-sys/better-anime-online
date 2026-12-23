@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { UserAvatar } from "@/components/social/UserAvatar";
+import { UserName } from "@/components/social/VerifiedBadge";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 
@@ -11,6 +13,7 @@ const CommentSchema = z.object({
   user_id: z.string(),
   author_name: z.string().nullish(),
   author_avatar: z.string().nullish(),
+  author_verified: z.boolean().nullish(),
   body: z.string(),
   created_at: z.string(),
 });
@@ -33,7 +36,7 @@ export function Comments({ episodeKey }: { episodeKey: string }) {
     queryFn: async () => {
       const { data, error } = await supabase()
         .from("episode_comments")
-        .select("id,user_id,author_name,author_avatar,body,created_at")
+        .select("id,user_id,author_name,author_avatar,author_verified,body,created_at")
         .eq("episode_key", episodeKey)
         .order("created_at", { ascending: false })
         .limit(100);
@@ -108,16 +111,15 @@ export function Comments({ episodeKey }: { episodeKey: string }) {
           <ul className="mt-4 space-y-3">
             {comments.data?.map((c) => (
               <li key={c.id} className="flex gap-3 rounded-md bg-card p-3">
-                {c.author_avatar ? (
-                  <img src={c.author_avatar} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
-                ) : (
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold">
-                    {(c.author_name ?? "U").slice(0, 1).toUpperCase()}
-                  </div>
-                )}
+                <Link to="/u/$id" params={{ id: c.user_id }} className="shrink-0" aria-label={`Perfil de ${c.author_name ?? "Usuário"}`}>
+                  <UserAvatar id={c.user_id} name={c.author_name ?? "U"} url={c.author_avatar ?? ""} size={36} />
+                </Link>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold">
-                    {c.author_name ?? "Usuário"} <span className="text-xs font-normal text-muted-foreground">{formatDate(c.created_at)}</span>
+                  <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
+                    <Link to="/u/$id" params={{ id: c.user_id }} className="min-w-0 hover:underline">
+                      <UserName name={c.author_name ?? "Usuário"} verified={!!c.author_verified} size={15} />
+                    </Link>
+                    <span className="text-xs font-normal text-muted-foreground">{formatDate(c.created_at)}</span>
                   </p>
                   <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{c.body}</p>
                 </div>

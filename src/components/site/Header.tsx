@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, Heart, LogIn, LogOut, Search, User, UserCog, UserPlus, Users } from "lucide-react";
+import { ChevronDown, Heart, LogIn, LogOut, Search, Tv, User, UserCog, UserPlus, UserRoundCheck, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -93,6 +93,7 @@ export function Header() {
               Discord
             </a>
           )}
+          <Link to="/salas" className={navLink} activeProps={{ className: "!text-white" }}>Assistir junto</Link>
           <Link to="/contato" className={navLink}>Contato</Link>
         </nav>
         <div className="flex items-center max-lg:basis-full lg:ml-auto">
@@ -142,6 +143,8 @@ export function Header() {
                     </>
                   )}
                   <DropdownMenuItem asChild><Link to="/perfil"><Heart className="h-4 w-4" /> Minha lista</Link></DropdownMenuItem>
+                  <DropdownMenuItem asChild><Link to="/amigos"><UserRoundCheck className="h-4 w-4" /> Amigos</Link></DropdownMenuItem>
+                  <DropdownMenuItem asChild><Link to="/salas"><Tv className="h-4 w-4" /> Assistir junto</Link></DropdownMenuItem>
                   <DropdownMenuItem onClick={openPicker}><Users className="h-4 w-4" /> Trocar perfil</DropdownMenuItem>
                   <DropdownMenuItem asChild><Link to="/perfil" hash="conta"><UserCog className="h-4 w-4" /> Conta</Link></DropdownMenuItem>
                   <DropdownMenuSeparator />
@@ -183,6 +186,8 @@ function MobileMenu({ discord, onClose }: { discord: string; onClose: () => void
       )}
       <a href={PLAY_STORE} target="_blank" rel="noreferrer" className={item} onClick={onClose}>Aplicativo</a>
       {discord && <a href={discord} target="_blank" rel="noreferrer" className={item} onClick={onClose}>Discord</a>}
+      <Link to="/salas" className={item} onClick={onClose}>Assistir junto</Link>
+      <Link to="/amigos" className={item} onClick={onClose}>Amigos</Link>
       <Link to="/contato" className={item} onClick={onClose}>Contato</Link>
     </nav>
   );

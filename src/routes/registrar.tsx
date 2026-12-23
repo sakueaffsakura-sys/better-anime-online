@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Lock, Mail, User } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { checkName, useNameCheck } from "@/lib/social";
 import { supabase } from "@/lib/supabase";
 import { PRIVACY } from "@/lib/api";
 import { AuthLayout, authButton, authInput, translateAuthError } from "@/components/site/AuthLayout";
@@ -27,9 +28,13 @@ function RegisterPage() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
+  const nameCheck = useNameCheck(name);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Nome único: confere antes de criar a conta (o banco também confere).
+    const taken = await checkName(name).catch(() => "");
+    if (taken) { toast.error(taken); return; }
     if (password.length < 6) { toast.error("A senha precisa ter pelo menos 6 caracteres."); return; }
     if (password !== confirm) { toast.error("As senhas não conferem."); return; }
     setBusy(true);
@@ -62,7 +67,10 @@ function RegisterPage() {
       <form onSubmit={(e) => void submit(e)} className="flex w-1/2 flex-col gap-4 max-[800px]:w-3/4">
         <label className="relative block w-full">
           <User className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />
-          <input required maxLength={40} autoComplete="name" placeholder="Nome" value={name} onChange={(e) => setName(e.target.value)} className={`${authInput} pl-9`} />
+          <input required minLength={2} maxLength={30} autoComplete="username" placeholder="Nome (único, aparece nas salas)" value={name} onChange={(e) => setName(e.target.value)} aria-describedby="name-hint" className={`${authInput} pl-9`} />
+          <span id="name-hint" aria-live="polite" className={`mt-1 block min-h-4 text-[12.5px] ${nameCheck.message ? "text-red-400" : "text-emerald-400"}`}>
+            {nameCheck.checking ? "" : nameCheck.message || (nameCheck.name.length >= 2 ? "Nome livre!" : "")}
+          </span>
         </label>
         <label className="relative block w-full">
           <Mail className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-black" />

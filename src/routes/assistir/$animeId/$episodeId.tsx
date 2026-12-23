@@ -2,11 +2,14 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { animeQuery, buildSources, episodeQuery, introOf, titleOf, variantsQuery, yearOf, type Stream, type VideoSource } from "@/lib/api";
-import { customMediaQuery, manualIntroQuery, partnerQuery, pcloudQuery, useEpisodeRating } from "@/lib/episodeExtras";
+import { introOf, yearOf } from "@/lib/api";
+import { manualIntroQuery, useEpisodeRating } from "@/lib/episodeExtras";
+import { useEpisodeStream } from "@/lib/useEpisodeStream";
 import { animePath, isWatched, recordHistory, setWatched, useLibrary } from "@/lib/library";
 import { RatingRow, VideoPlayer, type PlayerEpisode } from "@/components/site/VideoPlayer";
 import { EmbedPlayer } from "@/components/site/EmbedPlayer";
+import { roomEpisodeLabel } from "@/components/room/RoomControls";
+import { WatchTogetherButton } from "@/components/room/WatchTogetherButton";
 import { EpisodeList, episodeLabel } from "@/components/site/EpisodeList";
 import { Comments } from "@/components/site/Comments";
 import { ReportProblem } from "@/components/site/ReportProblem";
@@ -27,19 +30,6 @@ export const Route = createFileRoute("/assistir/$animeId/$episodeId")({
 });
 
 const LANG_KEY = "ba_audio";
-type Choice = {
-  label: string;
-  kind: "api" | "video" | "embed" | "partner" | "pcloud";
-  url: string;
-  mediaId: number | null;
-  qualities: string[];
-  chapters: Stream["chapters"];
-  // pCloud: o player que ele substituiu no mesmo idioma, usado se o pCloud falhar (ex.: tráfego do mês acabou).
-  fallback?: Choice;
-};
-
-const labelOf = (audio: string) => (audio.toLowerCase().startsWith("dub") ? "Dublado" : audio.toLowerCase().startsWith("leg") ? "Legendado" : "Original");
-
 function readLang() {
   try {
     return window.localStorage.getItem(LANG_KEY) ?? "";
@@ -59,8 +49,6 @@ function saveLang(value: string) {
 function WatchPage() {
   const { animeId, episodeId } = Route.useParams();
   const navigate = useNavigate();
-  const anime = useQuery(animeQuery(animeId));
-  const episode = useQuery(episodeQuery(episodeId));
   const { lib, loggedIn, update } = useLibrary();
   const [lang, setLang] = useState("");
   const [listOpen, setListOpen] = useState(true);
@@ -70,56 +58,9 @@ function WatchPage() {
 
   useEffect(() => setLang(readLang()), []);
 
-  const ordered = useMemo(
-    () => (anime.data?.episodes ?? []).toSorted((a, b) => a.season - b.season || a.number - b.number),
-    [anime.data],
-  );
-  const index = ordered.findIndex((e) => e.id === episodeId);
-  const current = ordered[index];
-  const prev = index > 0 ? ordered[index - 1] : undefined;
-  const next = index >= 0 ? ordered[index + 1] : undefined;
-  const season = current?.season ?? episode.data?.season ?? 1;
-  const number = current?.number ?? episode.data?.number ?? 1;
-
-  // Idiomas: os da API e os players próprios do painel (aba Mídias); o do painel vence no mesmo idioma.
-  const custom = useQuery(customMediaQuery(animeId));
-  const choices = useMemo<Choice[]>(() => {
-    const list: Choice[] = (episode.data?.streams ?? [])
-      .filter((s) => !s.is_offline && s.url.startsWith("https://"))
-      .map((s) => ({ label: labelOf(s.audio), kind: "api", url: s.url, mediaId: null, qualities: s.qualities ?? [], chapters: s.chapters ?? null }));
-    for (const m of custom.data ?? []) {
-      if (m.season !== season || m.number !== number) continue;
-      const c: Choice = { label: labelOf(m.audio), kind: m.kind, url: m.url, mediaId: m.id, qualities: [], chapters: null };
-      const i = list.findIndex((x) => x.label === c.label);
-      const old = i >= 0 ? list[i] : undefined;
-      if (old && c.kind === "pcloud") c.fallback = old;
-      if (i >= 0) list[i] = c;
-      else list.push(c);
-    }
-    return list;
-  }, [episode.data, custom.data, season, number]);
-  const picked = choices.find((c) => c.label === lang) ?? choices[0];
-  const pcloud = useQuery(pcloudQuery(picked?.kind === "pcloud" ? picked.url : null));
-  // Se o pCloud não entregar o vídeo, volta para o player da API/parceiro do mesmo idioma.
-  const stream = picked?.kind === "pcloud" && pcloud.isError && picked.fallback ? picked.fallback : picked;
-  // Qualidades do vídeo escolhido (uma por fonte), para o player não depender da playlist misturada.
-  const variants = useQuery(variantsQuery(stream?.kind === "api" ? stream.url : ""));
-  const partner = useQuery(partnerQuery(stream?.kind === "partner" ? stream.mediaId : null));
-  const sources = useMemo<VideoSource[]>(() => {
-    if (!stream) return [];
-    if (stream.kind === "partner") return partner.data ? [{ url: partner.data.url, label: "Padrão", height: 0 }] : [];
-    if (stream.kind === "pcloud") return pcloud.data ? [{ url: pcloud.data, label: "Padrão", height: 0 }] : [];
-    if (stream.kind !== "api") return [{ url: stream.url, label: "Padrão", height: 0 }];
-    return buildSources(stream.url, variants.data ?? []);
-  }, [stream, variants.data, partner.data, pcloud.data]);
-  const sourcesReady =
-    !stream ||
-    (stream.kind === "partner" ? !partner.isPending : stream.kind === "pcloud" ? !pcloud.isPending : stream.kind !== "api" || variants.isFetched);
-  const waiting = (!episode.data && !episode.error) || custom.isPending;
-
-  const title = anime.data ? titleOf(anime.data.hero.titles) : episode.data ? titleOf(episode.data.anime.titles) : "";
+  const { anime, episode, ordered, current, prev, next, season, number, choices, picked, stream, sources, sourcesReady, waiting, pcloudFailed, title, poster, movie } =
+    useEpisodeStream(animeId, episodeId, lang);
   const path = animePath(animeId);
-  const poster = anime.data?.hero.poster_src ?? episode.data?.anime.poster_src ?? "";
 
   const resume = lib.history.find((h) => h.ref.path === path && h.episodeId === episodeId);
   const startAt = carry ?? (resume ? resume.position / 1000 : 0);
@@ -167,7 +108,6 @@ function WatchPage() {
     if (next) goTo(next.id);
   }, [next, goTo]);
 
-  const movie = anime.data?.format === "movie";
   const label = current ? episodeLabel(current, movie) : `Episódio ${String(number).padStart(2, "0")}`;
   const runtime = durationText(anime.data?.hero.runtime);
 
@@ -184,7 +124,7 @@ function WatchPage() {
         <div className="aspect-video animate-pulse bg-black/40" />
       ) : stream?.kind === "embed" ? (
         <EmbedPlayer key={stream.url} url={stream.url} title={`${title} - ${label}`} />
-      ) : stream?.kind === "pcloud" && pcloud.isError ? (
+      ) : pcloudFailed ? (
         <p className="flex aspect-video items-center justify-center bg-black/40 px-4 text-center text-white/60">
           Este vídeo está indisponível no momento. Tente de novo mais tarde ou escolha outro idioma.
         </p>
@@ -276,7 +216,21 @@ function WatchPage() {
         {stream?.qualities.length ? (
           <span className="rounded-full bg-white/5 px-3 py-1.5 text-[13px] text-white/60 ring-1 ring-white/10">Até {stream.qualities.at(-1)?.replace(/-x264$/, "")}</span>
         ) : null}
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {title && (
+            <WatchTogetherButton
+              room={{
+                anime_id: animeId,
+                anime_title: title,
+                poster,
+                backdrop: anime.data?.hero.backdrop_src ?? "",
+                episode_id: episodeId,
+                episode_label: current ? roomEpisodeLabel(current, movie) : movie ? "Filme" : label,
+                movie,
+                language: stream?.label ?? "",
+              }}
+            />
+          )}
           <ShareButtons title={`${title} - ${label}`} />
           <ReportProblem episodeKey={episodeKey} animePath={path} animeTitle={title} episodeLabel={label} request={reportRequest} />
         </div>
