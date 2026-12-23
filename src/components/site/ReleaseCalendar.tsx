@@ -14,7 +14,7 @@ export function ReleaseCalendar() {
   const [ref, visible] = useInView<HTMLDivElement>();
   const [day, setDay] = useState(0);
   const [today, setToday] = useState(-1);
-  const { data, isLoading } = useQuery({ ...releasesQuery(), enabled: visible });
+  const { data, isLoading, isError, refetch, isFetching } = useQuery({ ...releasesQuery(), enabled: visible, retry: 1 });
 
   useEffect(() => {
     const d = new Date().getDay();
@@ -44,7 +44,15 @@ export function ReleaseCalendar() {
       </div>
       <div role="tabpanel" className="p-2 sm:p-3">
         {(isLoading || !visible) && <p className="p-4 text-sm text-white/60">Carregando...</p>}
-        {visible && !isLoading && list.length === 0 && <p className="p-4 text-sm text-white/60">Nenhum lançamento neste dia.</p>}
+        {visible && isError && !isLoading && (
+          <p className="flex flex-wrap items-center gap-3 p-4 text-sm text-white/60">
+            O calendário não respondeu agora.
+            <button type="button" onClick={() => void refetch()} disabled={isFetching} className="rounded-full bg-white/10 px-3 py-1.5 text-[13px] font-medium text-white transition hover:bg-white/15 disabled:opacity-50">
+              {isFetching ? "Tentando..." : "Tentar de novo"}
+            </button>
+          </p>
+        )}
+        {visible && !isLoading && !isError && list.length === 0 && <p className="p-4 text-sm text-white/60">Nenhum lançamento neste dia.</p>}
         <ul className="grid gap-2 md:grid-cols-2">
           {list.map((a) => (
             <li key={a.id}>
