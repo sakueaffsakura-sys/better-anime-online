@@ -86,7 +86,10 @@ function Home() {
           </section>
         ))}
         <section className="mt-14">
-          <SectionTitle title="Calendário de lançamentos" />
+          <h2 className="mb-4 flex items-center gap-2.5 text-[21px] font-bold tracking-tight text-white">
+            <span aria-hidden="true" className="h-6 w-1 rounded-full bg-[var(--ba)]" />
+            Calendário de lançamentos
+          </h2>
           <ReleaseCalendar />
         </section>
       </div>
