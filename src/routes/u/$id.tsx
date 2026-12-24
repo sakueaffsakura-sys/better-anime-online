@@ -4,6 +4,7 @@ import { CalendarDays, Tv, UserCog } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FollowButton } from "@/components/social/FollowButton";
 import { UserAvatar } from "@/components/social/UserAvatar";
+import { BannerMedia } from "@/components/social/BannerMedia";
 import { VerifiedBadge } from "@/components/social/VerifiedBadge";
 import { useAuth } from "@/lib/auth";
 import { seenText, userCardQuery } from "@/lib/social";
@@ -44,9 +45,9 @@ function PublicProfilePage() {
     <div className="mx-auto max-w-[460px] px-4 pb-14 pt-10">
       <section className="overflow-hidden rounded-3xl bg-[#1b1c24] ring-1 ring-white/10">
         {u.banner_url ? (
-          <div className="relative aspect-[3/1] w-full bg-[#14151c]">
-            <img src={u.banner_url} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
-            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#1b1c24] to-transparent" />
+          <div className="relative w-full bg-[#14151c]">
+            <BannerMedia url={u.banner_url} />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#1b1c24] to-transparent" />
           </div>
         ) : (
           <div className="h-24 bg-[linear-gradient(120deg,var(--ba),#1b1c24)]" />

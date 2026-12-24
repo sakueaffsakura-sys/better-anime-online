@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
+import { BannerMedia, isVideoBanner } from "./BannerMedia";
 
 const bannersQuery = {
   queryKey: ["banners"],
@@ -18,6 +19,7 @@ const bannersQuery = {
 };
 
 function Art({ url, className = "" }: { url: string; className?: string }) {
+  if (url && isVideoBanner(url)) return <video src={url} autoPlay loop muted playsInline preload="metadata" className={`h-full w-full object-cover ${className}`} />;
   return url ? (
     <img src={url} alt="" loading="lazy" referrerPolicy="no-referrer" className={`h-full w-full object-cover ${className}`} />
   ) : (
@@ -49,8 +51,8 @@ export function ProfileBanner({ url }: { url: string }) {
 
   return (
     <>
-      <div className="relative aspect-[3/1] w-full">
-        <Art url={url} />
+      <div className="relative w-full">
+        {url ? <BannerMedia url={url} maxH={300} /> : <div className="aspect-[3/1] w-full"><Art url="" /></div>}
         <button
           type="button"
           onClick={() => { setChosen(url); setOpen(true); }}
