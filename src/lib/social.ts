@@ -136,3 +136,10 @@ export function seenText(u: { online: boolean; last_seen_at?: string | null | un
   if (diff < 2 * DAY) return "Visto ontem";
   return `Visto em ${new Date(u.last_seen_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}`;
 }
+
+/** Chama um amigo (seguem um ao outro) para a sala: ele recebe um aviso com o link. "" = enviado; senão, o motivo. */
+export async function inviteToRoom(room: string, user: string): Promise<string> {
+  const { data, error } = await supabase().rpc("invite_to_room", { p_room: room, p_user: user });
+  if (error) return error.message;
+  return z.string().catch("").parse(data);
+}

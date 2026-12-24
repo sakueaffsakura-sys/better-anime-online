@@ -12,6 +12,7 @@ import { PRIVACY } from "@/lib/api";
 import { GRID, SavedCard } from "@/components/site/PosterCard";
 import { ContinueCard } from "@/components/site/Rows";
 import { AccountName } from "@/components/social/AccountName";
+import { ProfileBanner } from "@/components/social/BannerPicker";
 import { ProfileAvatar } from "@/components/site/ProfileAvatar";
 
 export const Route = createFileRoute("/perfil")({
@@ -35,6 +36,7 @@ const ProfileSchema = z
     is_admin: z.boolean().nullish(),
     validity: z.string().nullish(),
     created_at: z.string().nullish(),
+    banner_url: z.string().nullish(),
   })
   .nullable();
 const DELETE_ACCOUNT = "https://sakueaffsakura-sys.github.io/betteranimepainel/excluir-conta.html";
@@ -61,7 +63,7 @@ function ProfilePage() {
     queryFn: async () => {
       const { data, error } = await supabase()
         .from("profiles")
-        .select("name,avatar_url,is_admin,validity,created_at")
+        .select("name,avatar_url,is_admin,validity,created_at,banner_url")
         .eq("id", userId ?? "")
         .maybeSingle();
       if (error) throw error;
@@ -98,7 +100,8 @@ function ProfilePage() {
   return (
     <div className="mx-auto max-w-[1140px] px-4 pb-12 pt-12 xl:px-0">
       <section id="conta" className="mx-auto w-[350px] max-w-full scroll-mt-6 overflow-hidden rounded-[4px] bg-[#202024] text-center">
-        <div className="flex flex-col items-center px-5 pb-5 pt-6">
+        <ProfileBanner url={p?.banner_url?.startsWith("https://") ? p.banner_url : ""} />
+        <div className="-mt-12 flex flex-col items-center px-5 pb-5">
           <ProfileAvatar url={current?.avatar_url ?? p?.avatar_url ?? ""} size={164} ring={3} ringColor="var(--ba)" />
           <h1 className="mt-4 max-w-full truncate text-2xl font-medium text-white">{name}</h1>
           <p className="mt-0.5 text-[13px] text-white/50">

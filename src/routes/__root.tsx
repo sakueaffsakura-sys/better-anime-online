@@ -15,6 +15,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
+import { InviteListener } from "@/components/social/InviteListener";
 import { isApp } from "@/lib/appBridge";
 import { useOnlineHeartbeat } from "@/lib/presence";
 import { AuthProvider } from "@/lib/auth";
@@ -166,6 +167,7 @@ function RootComponent() {
           </ThemeRoot>
           <Toaster />
           <OnlineHeartbeat />
+          <InviteListener disabled={app} />
         </ProfileProvider>
       </AuthProvider>
     </QueryClientProvider>

@@ -11,6 +11,7 @@ import { onPresencePing, setPresenceRoom } from "@/lib/presence";
 import { closeRoom, expectedPosition, loadMessages, pauseRoomOnLeave, updateRoom, type Room, type RoomMessage, type RoomPatch } from "@/lib/rooms";
 import { publicUsersQuery } from "@/lib/social";
 import { useEpisodeStream } from "@/lib/useEpisodeStream";
+import { InviteDialog } from "./InviteDialog";
 import { RoomChat } from "./RoomChat";
 import { RoomControls, roomEpisodeLabel } from "./RoomControls";
 import { RoomPlayer } from "./RoomPlayer";
@@ -173,6 +174,8 @@ export function RoomView({ initial, uid }: { initial: Room; uid: string }) {
     [owner, room.id],
   );
 
+  const [inviting, setInviting] = useState(false);
+  const hereIds = useMemo(() => new Set(channel.members.map((m) => m.uid)), [channel.members]);
   const invite = async () => {
     const url = `${window.location.origin}/sala/${room.id}`;
     const text = `Vem assistir ${room.anime_title} comigo no Better Anime!`;
@@ -348,7 +351,7 @@ export function RoomView({ initial, uid }: { initial: Room; uid: string }) {
               <Mic className="h-4 w-4" /> <span className="max-sm:hidden">Falar</span>
             </button>
           )}
-          <button type="button" onClick={() => void invite()} aria-label="Convidar" className={`${pill} bg-white/5 hover:bg-white/15`}>
+          <button type="button" onClick={() => setInviting(true)} aria-label="Convidar" className={`${pill} bg-white/5 hover:bg-white/15`}>
             <UserPlus className="h-4 w-4" /> <span className="max-sm:hidden">Convidar</span>
           </button>
           {owner ? (
@@ -363,6 +366,7 @@ export function RoomView({ initial, uid }: { initial: Room; uid: string }) {
         </div>
       </nav>
 
+      <InviteDialog open={inviting} onOpenChange={setInviting} roomId={room.id} here={hereIds} onShare={() => void invite()} />
       <Dialog open={confirmClose} onOpenChange={setConfirmClose}>
         <DialogContent className="max-w-sm border-[var(--line)] bg-[var(--surface-2)] text-white">
           <DialogHeader>
