@@ -43,7 +43,14 @@ function PublicProfilePage() {
   return (
     <div className="mx-auto max-w-[460px] px-4 pb-14 pt-10">
       <section className="overflow-hidden rounded-3xl bg-[#1b1c24] ring-1 ring-white/10">
-        <div className="h-24 bg-[linear-gradient(120deg,var(--ba),#1b1c24)]" />
+        {u.banner_url ? (
+          <div className="relative aspect-[3/1] w-full bg-[#14151c]">
+            <img src={u.banner_url} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
+            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#1b1c24] to-transparent" />
+          </div>
+        ) : (
+          <div className="h-24 bg-[linear-gradient(120deg,var(--ba),#1b1c24)]" />
+        )}
         <div className="-mt-14 flex flex-col items-center px-6 pb-7 text-center">
           <span className="rounded-full ring-4 ring-[#1b1c24]">
             <UserAvatar id={u.id} name={u.name} url={u.avatar_url} size={112} online={u.online} />

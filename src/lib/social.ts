@@ -24,6 +24,8 @@ const CardSchema = PublicUserSchema.extend({
   following: z.number().nullish().transform((v) => v ?? 0),
   room_id: z.string().nullish(),
   room_title: z.string().nullish(),
+  /** Capa do perfil (banner da galeria do painel); vazio = capa padrão. */
+  banner_url: z.string().nullish().transform((v) => (v?.startsWith("https://") ? v : "")),
 });
 export type UserCard = z.infer<typeof CardSchema>;
 
