@@ -190,6 +190,7 @@ function MobileMenu({ discord, onClose }: { discord: string; onClose: () => void
       <Link to="/salas" className={item} onClick={onClose}>Assistir junto</Link>
       <Link to="/amigos" className={item} onClick={onClose}>Amigos</Link>
       <Link to="/ranking" className={item} onClick={onClose}>Ranking</Link>
+      <Link to="/ajuda" className={item} onClick={onClose}>Ajuda</Link>
       <Link to="/contato" className={item} onClick={onClose}>Contato</Link>
     </nav>
   );

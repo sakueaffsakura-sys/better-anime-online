@@ -10,17 +10,47 @@ import { ScrollRow } from "@/components/site/Rows";
 import { EpisodeTable } from "@/components/site/EpisodeTable";
 import { durationText, ShareButtons } from "@/components/site/ShareButtons";
 
+type Seo = { title: string; description: string; image: string };
+
+// Título, sinopse e capa no HTML: o Google mostra o anime e o WhatsApp mostra a capa no link.
+// Só no servidor (é o que o Google e o WhatsApp leem); no navegador não espera nada. Se a API demorar
+// mais de 1,2 s ou falhar, a página abre com o texto padrão.
+async function seoOf(load: () => Promise<AnimeDetail>): Promise<Seo | null> {
+  if (typeof window !== "undefined") return null;
+  try {
+    const d = await Promise.race([load(), new Promise<never>((_, rej) => setTimeout(() => rej(new Error("lento")), 1200))]);
+    const h = d.hero;
+    const title = titleOf(h.titles);
+    const year = yearOf(h.published_at);
+    const synopsis = (h.synopsis ?? "").replace(/\s+/g, " ").trim();
+    return {
+      title: `${title}${year ? ` (${year})` : ""} - Assistir ${h.audio || "online"} | Better Anime`,
+      description: (synopsis || `Assista ${title} ${h.audio ? h.audio.toLowerCase() : ""} no Better Anime.`).slice(0, 160),
+      image: tmdb(h.backdrop_src || h.poster_src, "w780"),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export const Route = createFileRoute("/anime/$id")({
-  head: () => ({
-    meta: [
-      { title: "Anime - Better Anime" },
-      { name: "description", content: "Detalhes do anime no Better Anime." },
-      { property: "og:title", content: "Anime - Better Anime" },
-      { property: "og:description", content: "Detalhes do anime no Better Anime." },
-      { property: "og:type", content: "video.tv_show" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  loader: ({ params, context }) => seoOf(() => context.queryClient.ensureQueryData(animeQuery(params.id))),
+  head: ({ loaderData }) => {
+    const seo = loaderData ?? null;
+    const title = seo?.title ?? "Anime - Better Anime";
+    const description = seo?.description ?? "Detalhes do anime no Better Anime.";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "video.tv_show" },
+        ...(seo?.image ? [{ property: "og:image", content: seo.image }, { name: "twitter:image", content: seo.image }] : []),
+        { name: "twitter:card", content: seo?.image ? "summary_large_image" : "summary" },
+      ],
+    };
+  },
   component: AnimePage,
 });
 
