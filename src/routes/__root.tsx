@@ -16,6 +16,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { InviteListener } from "@/components/social/InviteListener";
+import { ReferralCatcher } from "@/components/social/Referral";
 import { isApp } from "@/lib/appBridge";
 import { useOnlineHeartbeat } from "@/lib/presence";
 import { AuthProvider } from "@/lib/auth";
@@ -168,6 +169,7 @@ function RootComponent() {
           <Toaster />
           <OnlineHeartbeat />
           <InviteListener disabled={app} />
+          <ReferralCatcher />
         </ProfileProvider>
       </AuthProvider>
     </QueryClientProvider>

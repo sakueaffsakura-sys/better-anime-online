@@ -9,6 +9,13 @@ import { VerifiedBadge } from "@/components/social/VerifiedBadge";
 import { useAuth } from "@/lib/auth";
 import { seenText, userCardQuery } from "@/lib/social";
 
+const ROLE_LABEL = { parceiro: "🤝 Parceiro", uploader: "⬆ Uploader", moderador: "🛡 Moderador" } as const;
+const ROLE_STYLE = {
+  parceiro: "bg-emerald-400/15 text-emerald-300 ring-emerald-400/50",
+  uploader: "bg-sky-400/15 text-sky-300 ring-sky-400/50",
+  moderador: "bg-pink-400/15 text-pink-300 ring-pink-400/50",
+} as const;
+
 export const Route = createFileRoute("/u/$id")({
   head: () => ({
     meta: [
@@ -61,6 +68,11 @@ function PublicProfilePage() {
             {u.verified && <VerifiedBadge size={22} />}
           </h1>
           {u.verified && <p className="text-[13px] font-semibold text-[#1d9bf0]">Conta verificada</p>}
+          {u.staff_role && (
+            <span className={`mt-1.5 rounded-full px-3 py-0.5 text-[12px] font-bold ring-1 ${ROLE_STYLE[u.staff_role]}`}>
+              {ROLE_LABEL[u.staff_role]}
+            </span>
+          )}
           <p className={`mt-1 text-[13.5px] ${u.online ? "text-emerald-300" : "text-white/50"}`}>{u.online ? "Online agora" : me || friend ? seenText(u, now) : "Offline"}</p>
 
           <div className="mt-5 flex gap-8">
