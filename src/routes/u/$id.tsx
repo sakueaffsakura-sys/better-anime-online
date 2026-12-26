@@ -6,6 +6,7 @@ import { FollowButton } from "@/components/social/FollowButton";
 import { UserAvatar } from "@/components/social/UserAvatar";
 import { BannerMedia } from "@/components/social/BannerMedia";
 import { VerifiedBadge } from "@/components/social/VerifiedBadge";
+import { SafetyMenu } from "@/components/social/SafetyMenu";
 import { useAuth } from "@/lib/auth";
 import { seenText, userCardQuery } from "@/lib/social";
 
@@ -97,6 +98,7 @@ function PublicProfilePage() {
               <FollowButton id={u.id} iFollow={u.i_follow} followsMe={u.follows_me} />
             )}
             <Link to="/amigos" className="inline-flex h-11 items-center rounded-full bg-white/5 px-5 font-semibold ring-1 ring-white/10 hover:bg-white/15">Amigos</Link>
+            {!me && <SafetyMenu id={u.id} name={u.name} />}
           </div>
           {!me && u.follows_me && !u.i_follow && <p className="mt-3 text-[13px] text-white/55">Segue você. Siga de volta para virarem amigos.</p>}
           {u.created_at && (
