@@ -2,11 +2,17 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Lock, Mail } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { z } from "zod";
 import { forgetProfileChoice } from "@/lib/profiles";
 import { setRemember, supabase } from "@/lib/supabase";
 import { AuthLayout, authButton, authInput, translateAuthError } from "@/components/site/AuthLayout";
 
 export const Route = createFileRoute("/login")({
+  // Volta para a TV (login pelo QR Code) ou para o VIP depois de entrar.
+  validateSearch: z.object({
+    next: z.enum(["tv", "vip"]).optional().catch(undefined),
+    c: z.string().max(8).optional().catch(undefined),
+  }),
   head: () => ({
     meta: [
       { title: "Login - Better Anime" },
@@ -22,6 +28,7 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const navigate = useNavigate();
+  const { next, c } = Route.useSearch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -41,7 +48,9 @@ function LoginPage() {
     const { data } = await supabase().auth.getUser();
     if (data.user) forgetProfileChoice(data.user.id);
     toast.success("Bem-vindo de volta!");
-    await navigate({ to: "/" });
+    if (next === "tv") await navigate({ to: "/tv", search: { c } });
+    else if (next === "vip") await navigate({ to: "/vip", search: {} });
+    else await navigate({ to: "/" });
   };
 
   const forgot = async () => {
