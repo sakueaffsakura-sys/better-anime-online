@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 
 const KEY = "ba-ref";
+const INVITE_KEY = "ba-convite";
 const CodeSchema = z.string().regex(/^[A-Z0-9]{3,20}$/);
 
 /** Guarda o código do link do parceiro (?ref=CODIGO) e usa sozinho assim que a pessoa entra na conta. */
@@ -15,8 +16,21 @@ export function ReferralCatcher() {
     try {
       const ref = new URLSearchParams(location.search).get("ref")?.toUpperCase().replace(/[^A-Z0-9]/g, "");
       if (ref && CodeSchema.safeParse(ref).success) localStorage.setItem(KEY, ref);
+      // Link de convite de um amigo (?convite=ID): segue quem convidou assim que entrar.
+      const inviter = new URLSearchParams(location.search).get("convite");
+      if (inviter && z.string().uuid().safeParse(inviter).success) localStorage.setItem(INVITE_KEY, inviter);
     } catch { /* sem armazenamento */ }
   }, []);
+  useEffect(() => {
+    if (!uid) return;
+    let inviter = "";
+    try { inviter = localStorage.getItem(INVITE_KEY) || ""; } catch { return; }
+    if (!inviter || inviter === uid || !z.string().uuid().safeParse(inviter).success) return;
+    void supabase().from("follows").insert({ follower: uid, followee: inviter }).then(({ error }) => {
+      try { localStorage.removeItem(INVITE_KEY); } catch { /* sem armazenamento */ }
+      if (!error) toast.success("Você agora segue quem te convidou. Siga de volta e virem amigos!");
+    });
+  }, [uid]);
   useEffect(() => {
     if (!uid) return;
     let code = "";

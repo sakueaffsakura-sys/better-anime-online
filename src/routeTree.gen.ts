@@ -19,6 +19,7 @@ import { Route as LancamentosRouteImport } from './routes/lancamentos'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as NovaSenhaRouteImport } from './routes/nova-senha'
 import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as RankingRouteImport } from './routes/ranking'
 import { Route as RegistrarRouteImport } from './routes/registrar'
 import { Route as SalasRouteImport } from './routes/salas'
 import { Route as TermosRouteImport } from './routes/termos'
@@ -79,6 +80,11 @@ const PerfilRoute = PerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RankingRoute = RankingRouteImport.update({
+  id: '/ranking',
+  path: '/ranking',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegistrarRoute = RegistrarRouteImport.update({
   id: '/registrar',
   path: '/registrar',
@@ -137,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/perfil': typeof PerfilRoute
+  '/ranking': typeof RankingRoute
   '/registrar': typeof RegistrarRoute
   '/salas': typeof SalasRoute
   '/termos': typeof TermosRoute
@@ -158,6 +165,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/perfil': typeof PerfilRoute
+  '/ranking': typeof RankingRoute
   '/registrar': typeof RegistrarRoute
   '/salas': typeof SalasRoute
   '/termos': typeof TermosRoute
@@ -180,6 +188,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/perfil': typeof PerfilRoute
+  '/ranking': typeof RankingRoute
   '/registrar': typeof RegistrarRoute
   '/salas': typeof SalasRoute
   '/termos': typeof TermosRoute
@@ -203,6 +212,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/nova-senha'
     | '/perfil'
+    | '/ranking'
     | '/registrar'
     | '/salas'
     | '/termos'
@@ -224,6 +234,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/nova-senha'
     | '/perfil'
+    | '/ranking'
     | '/registrar'
     | '/salas'
     | '/termos'
@@ -245,6 +256,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/nova-senha'
     | '/perfil'
+    | '/ranking'
     | '/registrar'
     | '/salas'
     | '/termos'
@@ -267,6 +279,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   NovaSenhaRoute: typeof NovaSenhaRoute
   PerfilRoute: typeof PerfilRoute
+  RankingRoute: typeof RankingRoute
   RegistrarRoute: typeof RegistrarRoute
   SalasRoute: typeof SalasRoute
   TermosRoute: typeof TermosRoute
@@ -350,6 +363,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PerfilRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ranking': {
+      id: '/ranking'
+      path: '/ranking'
+      fullPath: '/ranking'
+      preLoaderRoute: typeof RankingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/registrar': {
       id: '/registrar'
       path: '/registrar'
@@ -427,6 +447,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   NovaSenhaRoute: NovaSenhaRoute,
   PerfilRoute: PerfilRoute,
+  RankingRoute: RankingRoute,
   RegistrarRoute: RegistrarRoute,
   SalasRoute: SalasRoute,
   TermosRoute: TermosRoute,
