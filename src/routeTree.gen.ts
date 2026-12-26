@@ -25,6 +25,7 @@ import { Route as RegistrarRouteImport } from './routes/registrar'
 import { Route as SalasRouteImport } from './routes/salas'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as TodosRouteImport } from './routes/todos'
+import { Route as VipRouteImport } from './routes/vip'
 import { Route as AnimeIdRouteImport } from './routes/anime/$id'
 import { Route as EpisodioEpisodeIdRouteImport } from './routes/episodio/$episodeId'
 import { Route as SalaRoomIdRouteImport } from './routes/sala/$roomId'
@@ -111,6 +112,11 @@ const TodosRoute = TodosRouteImport.update({
   path: '/todos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VipRoute = VipRouteImport.update({
+  id: '/vip',
+  path: '/vip',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AnimeIdRoute = AnimeIdRouteImport.update({
   id: '/anime/$id',
   path: '/anime/$id',
@@ -155,6 +161,7 @@ export interface FileRoutesByFullPath {
   '/salas': typeof SalasRoute
   '/termos': typeof TermosRoute
   '/todos': typeof TodosRoute
+  '/vip': typeof VipRoute
   '/anime/$id': typeof AnimeIdRoute
   '/episodio/$episodeId': typeof EpisodioEpisodeIdRoute
   '/sala/$roomId': typeof SalaRoomIdRoute
@@ -178,6 +185,7 @@ export interface FileRoutesByTo {
   '/salas': typeof SalasRoute
   '/termos': typeof TermosRoute
   '/todos': typeof TodosRoute
+  '/vip': typeof VipRoute
   '/anime/$id': typeof AnimeIdRoute
   '/episodio/$episodeId': typeof EpisodioEpisodeIdRoute
   '/sala/$roomId': typeof SalaRoomIdRoute
@@ -202,6 +210,7 @@ export interface FileRoutesById {
   '/salas': typeof SalasRoute
   '/termos': typeof TermosRoute
   '/todos': typeof TodosRoute
+  '/vip': typeof VipRoute
   '/anime/$id': typeof AnimeIdRoute
   '/episodio/$episodeId': typeof EpisodioEpisodeIdRoute
   '/sala/$roomId': typeof SalaRoomIdRoute
@@ -227,6 +236,7 @@ export interface FileRouteTypes {
     | '/salas'
     | '/termos'
     | '/todos'
+    | '/vip'
     | '/anime/$id'
     | '/episodio/$episodeId'
     | '/sala/$roomId'
@@ -250,6 +260,7 @@ export interface FileRouteTypes {
     | '/salas'
     | '/termos'
     | '/todos'
+    | '/vip'
     | '/anime/$id'
     | '/episodio/$episodeId'
     | '/sala/$roomId'
@@ -273,6 +284,7 @@ export interface FileRouteTypes {
     | '/salas'
     | '/termos'
     | '/todos'
+    | '/vip'
     | '/anime/$id'
     | '/episodio/$episodeId'
     | '/sala/$roomId'
@@ -297,6 +309,7 @@ export interface RootRouteChildren {
   SalasRoute: typeof SalasRoute
   TermosRoute: typeof TermosRoute
   TodosRoute: typeof TodosRoute
+  VipRoute: typeof VipRoute
   AnimeIdRoute: typeof AnimeIdRoute
   EpisodioEpisodeIdRoute: typeof EpisodioEpisodeIdRoute
   SalaRoomIdRoute: typeof SalaRoomIdRoute
@@ -418,6 +431,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TodosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vip': {
+      id: '/vip'
+      path: '/vip'
+      fullPath: '/vip'
+      preLoaderRoute: typeof VipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/anime/$id': {
       id: '/anime/$id'
       path: '/anime/$id'
@@ -473,6 +493,7 @@ const rootRouteChildren: RootRouteChildren = {
   SalasRoute: SalasRoute,
   TermosRoute: TermosRoute,
   TodosRoute: TodosRoute,
+  VipRoute: VipRoute,
   AnimeIdRoute: AnimeIdRoute,
   EpisodioEpisodeIdRoute: EpisodioEpisodeIdRoute,
   SalaRoomIdRoute: SalaRoomIdRoute,
