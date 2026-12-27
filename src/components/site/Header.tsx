@@ -1,4 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { maskEmail } from "@/lib/privacy";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, Heart, LogIn, LogOut, Search, Trophy, Tv, User, UserCog, UserPlus, UserRoundCheck, Users } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -136,7 +137,7 @@ export function Header() {
                         <ProfileAvatar url={current.avatar_url ?? ""} size={34} ring={0} />
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-semibold text-white">{current.name}</span>
-                          <span className="block truncate text-xs text-white/50">{session.user.email}</span>
+                          <span className="block truncate text-xs text-white/50">{maskEmail(session.user.email)}</span>
                         </span>
                       </DropdownMenuLabel>
                       <DropdownMenuSeparator />

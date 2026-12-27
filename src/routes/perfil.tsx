@@ -14,6 +14,7 @@ import { ContinueCard } from "@/components/site/Rows";
 import { AccountName } from "@/components/social/AccountName";
 import { ProfileBanner } from "@/components/social/BannerPicker";
 import { ReferralBox } from "@/components/social/Referral";
+import { PrivateEmail } from "@/components/social/PrivateEmail";
 import { ProfileAvatar } from "@/components/site/ProfileAvatar";
 
 export const Route = createFileRoute("/perfil")({
@@ -116,7 +117,7 @@ function ProfilePage() {
           <AccountName />
           <p><b className="font-bold text-[#b9b9be]">CARGO:</b> {role}</p>
           {p?.created_at && <p><b className="font-bold text-[#b9b9be]">ENTROU EM:</b> {dateBR(p.created_at)}</p>}
-          <p className="truncate"><b className="font-bold text-[#b9b9be]">E-MAIL:</b> {session.user.email}</p>
+          <p className="flex min-w-0 items-center gap-1"><b className="font-bold text-[#b9b9be]">E-MAIL:</b> <PrivateEmail email={session.user.email ?? ""} /></p>
           <ReferralBox />
         </div>
       </section>
