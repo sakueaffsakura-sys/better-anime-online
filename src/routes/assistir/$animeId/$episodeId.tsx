@@ -58,7 +58,7 @@ function WatchPage() {
 
   useEffect(() => setLang(readLang()), []);
 
-  const { anime, episode, ordered, current, prev, next, season, number, choices, picked, stream, sources, sourcesReady, waiting, pcloudFailed, title, poster, movie } =
+  const { anime, episode, ordered, current, prev, next, season, number, choices, picked, stream, sources, sourcesReady, waiting, pcloudFailed, pcloudSegments, title, poster, movie } =
     useEpisodeStream(animeId, episodeId, lang);
   const path = animePath(animeId);
 
@@ -163,6 +163,8 @@ function WatchPage() {
         </p>
       )}
 
+      {pcloudSegments && pcloudSegments.have < pcloudSegments.total ? <UploadingNotice {...pcloudSegments} /> : null}
+
       <div className="mt-3 min-[672px]:hidden">
         <RatingRow rating={rating} onRate={(v) => void rate(v)} onReport={() => openReport()} />
       </div>
@@ -262,6 +264,24 @@ function WatchPage() {
       )}
 
       <Comments episodeKey={episodeKey} />
+    </div>
+  );
+}
+
+const mins = (secs: number) => Math.max(1, Math.round(secs / 60));
+
+/** Vídeo HLS do pCloud ainda subindo: o player toca até onde já tem, e o resto aparece sozinho. */
+function UploadingNotice({ have, total, haveSecs, totalSecs }: { have: number; total: number; haveSecs: number; totalSecs: number }) {
+  const pct = Math.round((have / Math.max(1, total)) * 100);
+  return (
+    <div role="status" className="mt-3 rounded-md border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[14px] text-amber-100">
+      <p>
+        Este vídeo ainda está sendo enviado: por enquanto dá para assistir {haveSecs ? `os primeiros ${mins(haveSecs)} min` : "o começo"}
+        {totalSecs ? ` (de ${mins(totalSecs)} min)` : ""}. O resto aparece sozinho quando terminar de subir.
+      </p>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+        <div className="h-full rounded-full bg-amber-400" style={{ width: `${pct}%` }} />
+      </div>
     </div>
   );
 }

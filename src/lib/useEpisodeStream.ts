@@ -62,7 +62,7 @@ export function useEpisodeStream(animeId: string, episodeId: string, lang: strin
   const sources = useMemo<VideoSource[]>(() => {
     if (!stream) return [];
     if (stream.kind === "partner") return partner.data ? [{ url: partner.data.url, label: "Padrão", height: 0 }] : [];
-    if (stream.kind === "pcloud") return pcloud.data ? [{ url: pcloud.data, label: "Padrão", height: 0 }] : [];
+    if (stream.kind === "pcloud") return pcloud.data ? [{ url: pcloud.data.url, label: "Padrão", height: 0 }] : [];
     if (stream.kind !== "api") return [{ url: stream.url, label: "Padrão", height: 0 }];
     return buildSources(stream.url, variants.data ?? []);
   }, [stream, variants.data, partner.data, pcloud.data]);
@@ -91,6 +91,8 @@ export function useEpisodeStream(animeId: string, episodeId: string, lang: strin
     sourcesReady,
     waiting,
     pcloudFailed: stream?.kind === "pcloud" && pcloud.isError,
+    // Vídeo HLS do pCloud ainda sendo enviado: quantos pedaços já estão lá (o player toca até onde tem).
+    pcloudSegments: stream?.kind === "pcloud" ? (pcloud.data?.segments ?? null) : null,
     title,
     poster,
     movie,

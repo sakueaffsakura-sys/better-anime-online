@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { pcloudPlaylist, pcloudSegment } from "./lib/pcloudProxy";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -81,7 +82,16 @@ async function streamProxy(request: Request): Promise<Response> {
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
-    if (new URL(request.url).pathname === "/api/stream" && (request.method === "GET" || request.method === "HEAD")) {
+    const path = new URL(request.url).pathname;
+    // Vídeo M3U8 de pastas do pCloud (playlist e pedaços), pelo servidor do site.
+    if ((path === "/api/pcloud/hls" || path === "/api/pcloud/seg") && (request.method === "GET" || request.method === "HEAD")) {
+      try {
+        return await (path === "/api/pcloud/hls" ? pcloudPlaylist(request) : pcloudSegment(request));
+      } catch {
+        return new Response("upstream error", { status: 502 });
+      }
+    }
+    if (path === "/api/stream" && (request.method === "GET" || request.method === "HEAD")) {
       try {
         return await streamProxy(request);
       } catch {
