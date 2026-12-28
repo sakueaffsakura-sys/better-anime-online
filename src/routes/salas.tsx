@@ -30,7 +30,7 @@ function RoomsPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-[1140px] px-4 pb-14 pt-8 xl:px-0">
+    <div className="mx-auto w-full max-w-[1140px] overflow-x-clip px-4 pb-14 pt-8 xl:px-0">
       <nav aria-label="Você está em" className="text-[13.5px] text-white/50">
         <Link to="/" className="hover:text-white">Início</Link> <span aria-hidden="true">›</span> Assistir junto
       </nav>
@@ -65,7 +65,7 @@ function RoomsPage() {
           </div>
         </div>
       ) : rooms.isPending ? (
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => <div key={i} className="aspect-[16/10] animate-pulse rounded-2xl bg-white/5" />)}
         </div>
       ) : rooms.isError ? (
@@ -77,7 +77,7 @@ function RoomsPage() {
           <p className="mt-1 text-white/60">Abra um episódio e toque em Assistir junto para criar a primeira.</p>
         </div>
       ) : (
-        <ul className="mt-8 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {rooms.data.map((r) => <RoomCardItem key={r.id} room={r} now={now} mine={mine} />)}
         </ul>
       )}
@@ -98,11 +98,11 @@ function RoomCardItem({ room: r, now, mine }: { room: RoomCard; now: number; min
     }
   };
   return (
-    <li>
+    <li className="min-w-0">
       <Link to="/sala/$roomId" params={{ roomId: r.id }} className="group block">
         <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#1b1c24] ring-1 ring-white/10 transition group-hover:ring-[var(--ba-hover)]">
           {art && <img src={art} alt="" loading="lazy" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-xl" />}
-          {r.poster && <img src={r.poster} alt="" loading="lazy" className="absolute left-1/2 top-1/2 h-[68%] -translate-x-1/2 -translate-y-1/2 rounded-lg object-cover shadow-2xl transition group-hover:scale-105" />}
+          {r.poster && <img src={r.poster} alt="" loading="lazy" className="absolute left-1/2 top-1/2 aspect-[2/3] h-[68%] max-w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-lg object-cover shadow-2xl transition group-hover:scale-105" />}
           <span className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-bold backdrop-blur ${r.owner_here ? "bg-red-600 text-white" : "bg-black/55 text-white/80"}`}>
             {r.owner_here ? <Radio className="h-3.5 w-3.5" /> : <Clock className="h-3.5 w-3.5" />} {r.owner_here ? "Ao vivo" : "Inativa"}
           </span>
@@ -113,12 +113,12 @@ function RoomCardItem({ room: r, now, mine }: { room: RoomCard; now: number; min
           )}
           {!r.is_public && <span className="absolute bottom-3 left-3 rounded-full bg-black/55 px-2.5 py-1 text-[12px] backdrop-blur">Só com o link</span>}
         </div>
-        <div className="mt-3 flex gap-3">
+        <div className="mt-3 flex min-w-0 gap-3">
           <UserAvatar id={r.owner_id} name={r.owner_name} url={r.owner_avatar} size={46} className="ring-2 ring-white/15 rounded-full" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[15px] font-bold text-[var(--ba-text)]">{r.anime_title}</p>
             <p className="line-clamp-2 text-[15px] font-semibold leading-snug">{r.title}</p>
-            <p className="mt-0.5 flex items-center gap-1 text-[13.5px] text-white/55">
+            <p className="mt-0.5 flex min-w-0 items-center gap-1 text-[13.5px] text-white/55">
               <UserName name={r.owner_name} verified={r.owner_verified} size={14} />
               <span aria-hidden="true">•</span>
               <span className="shrink-0">{now ? agoText(r.created_at, now) : ""}</span>
